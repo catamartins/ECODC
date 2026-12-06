@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portal de Transparência - Data centers no Brasil</title>
+<title>ECO DC - Eficiência e Consumo de Data Centers no Brasil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -13,7 +13,17 @@
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="#inicio">Portal de<br>Transparência</a>
+    <a class="brand" href="#inicio" aria-label="ECO DC, página inicial">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#F0A646"/>
+        <rect x="7" y="9" width="15" height="5" rx="1.5" fill="#1E4466"/>
+        <rect x="7" y="17" width="15" height="5" rx="1.5" fill="#1E4466"/>
+        <circle cx="10" cy="11.5" r="1" fill="#F0A646"/><circle cx="10" cy="19.5" r="1" fill="#F0A646"/>
+        <path d="M25 24c-3.5 0-5-2.6-4-6 3.3-.6 5.6.9 5.6 4 0 .8-.2 1.4-.6 2z" fill="#fff"/>
+        <path d="M21.6 23.6c1.2-1.6 2.4-2.6 3.8-3.4" stroke="#F0A646" stroke-width="1" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-text"><span class="brand-name">ECO DC</span><span class="brand-sub">Eficiência e Consumo de Data Centers no Brasil</span></span>
+    </a>
     <nav class="nav" aria-label="Páginas">
       <a href="#dados">Dados</a>
       <a href="#mapa">Mapa</a>
@@ -28,7 +38,7 @@
 <!-- INÍCIO -->
 <section class="view" data-view="inicio">
   <div class="wrap">
-    <p class="crumb">Portal de Transparência - Data centers no Brasil</p>
+    <p class="crumb">ECO DC - Eficiência e Consumo de Data Centers no Brasil</p>
     <h1>Iniciativa</h1>
     <p class="lead">Data centers armazenam e processam os dados por trás de quase todo serviço digital, e a chegada da inteligência artificial acelerou a construção de novas instalações. O Brasil já concentra quase metade da capacidade em operação na América Latina, mas não existe registro público obrigatório desses prédios, e quase nenhuma empresa divulga, por unidade, quanta energia e quanta água eles consomem. Este portal reúne o que já está publicado sobre cada data center, estima as emissões de CO₂ por região e mostra a fonte de cada valor e o que ainda falta.</p>
 
@@ -138,7 +148,7 @@
 <section class="view" data-view="dados" hidden>
   <div class="wrap">
     <h1>Dados</h1>
-    <p class="lead">Indicadores de energia e água por data center.</p>
+    <p class="lead">Unidades mapeadas, consumo de energia, PUE, WUE e emissão estimada de CO₂ por operadora e por região.</p>
 
     <div class="filters" role="group" aria-label="Filtros">
       <label class="field">Região
@@ -157,6 +167,7 @@
     </div>
 
     <div class="kpis" id="kpis"></div>
+    <p class="note kpi-note" id="kpi-note"></p>
 
     <div class="panels">
       <div class="panel">
@@ -175,11 +186,13 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2 style="font-size:1.15rem;margin:0">Energia e água por data center</h2>
-            <p>Cada ponto é um data center. Abaixo e à esquerda fica quem gasta menos energia e menos água por kWh de TI.</p>
+            <h2 style="font-size:1.15rem;margin:0">Emissão estimada de CO₂ por operadora</h2>
+            <p>Toneladas de CO₂eq por ano, separadas pela região de cada unidade.</p>
           </div>
         </div>
-        <div class="chart" id="scatter"></div>
+        <div class="legend" id="co2-legend" style="margin:0 0 12px"></div>
+        <div class="chart" id="co2"></div>
+        <p class="note" style="margin:12px 0 0">Estimativa: consumo das parcelas registradas na CCEE multiplicado pela intensidade média de carbono da região (Electricity Maps). O Sudeste fica de fora até definirmos o fator da região.</p>
       </div>
     </div>
 
@@ -400,7 +413,7 @@
 <section class="view" data-view="sobre" hidden>
   <div class="wrap">
     <h1>Sobre</h1>
-    <p class="lead">Este portal é o resultado do trabalho de conclusão de curso "Sustentabilidade e conformidade de Data Centers: um site para transparência de métricas ambientais no cenário regulatório emergente", de Catarina Martins Lacerda e Luiza de Jesus Lopes, no Bacharelado em Sistemas de Informação da Escola de Artes, Ciências e Humanidades da USP.</p>
+    <p class="lead">O ECO DC é o resultado do trabalho de conclusão de curso "Sustentabilidade e conformidade de Data Centers: um site para transparência de métricas ambientais no cenário regulatório emergente", de Catarina Martins Lacerda e Luiza de Jesus Lopes, no Bacharelado em Sistemas de Informação da Escola de Artes, Ciências e Humanidades da USP.</p>
 
     <div class="about-grid">
       <div>
@@ -450,8 +463,8 @@
 <footer class="site-footer">
   <div class="wrap">
     <div>
-      <h2>Portal de Transparência</h2>
-      <p>Consumo de energia e de água de data centers no Brasil. Trabalho de conclusão de curso em Sistemas de Informação, USP.</p>
+      <h2>ECO DC</h2>
+      <p>Eficiência e Consumo de Data Centers no Brasil. Trabalho de conclusão de curso em Sistemas de Informação, USP.</p>
     </div>
     <div>
       <h3>Páginas</h3>

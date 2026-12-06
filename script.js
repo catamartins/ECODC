@@ -15,12 +15,19 @@ async function carregar(){
     const [a,b]=await Promise.all([fetch('/api/data-centers'),fetch('/api/indicadores')]);
     if(!a.ok||!b.ok)throw new Error('API respondeu '+a.status+'/'+b.status);
     const [dcs,inds]=await Promise.all([a.json(),b.json()]);
-    DCS=dcs.map(d=>({
-      id:d.id, nome:d.unidade, empresa:d.operador||'Sem operador', cidade:d.cidade||'', uf:d.uf||'',
-      regiao:UF_REGIAO[d.uf]||'', tipo:d.tipo||'nao_identificado', situacao:d.situacao,
-      consumoId:d.consumo_id, consumo:d.energia_gwh, abrangencia:d.abrangencia, co2:d.emissao_tco2, status:d.status_energia,
-      pue:null, wue:null
-    }));
+    DCS=dcs.map(d=>{
+      /* Candidata: parcela da CCEE que pode não ser do data center ("não (candidato)" na planilha).
+         Aparece na tabela, mas fica fora dos totais, como na monografia. */
+      const cand=d.consumo_id!=null&&d.validado===0;
+      return {
+        id:d.id, nome:d.unidade, empresa:d.operador||'Sem operador', cidade:d.cidade||'', uf:d.uf||'',
+        regiao:UF_REGIAO[d.uf]||'', tipo:d.tipo||'nao_identificado', situacao:d.situacao,
+        consumoId:cand?null:d.consumo_id, consumo:cand?null:d.energia_gwh, co2:cand?null:d.emissao_tco2,
+        candidato:cand, consumoCand:cand?d.energia_gwh:null,
+        abrangencia:d.abrangencia, status:d.status_energia,
+        pue:null, wue:null
+      };
+    });
     INDS=inds;
     /* PUE/WUE de cada unidade: o valor da própria unidade vale mais que a média do portfólio */
     const porId=new Map(DCS.map(d=>[d.id,d]));
@@ -84,9 +91,6 @@ function porOperadora(rows,metric){
     n:rows.filter(r=>r.empresa===empresa).length})).sort((a,b)=>a.val-b.val);
 }
 
-/* Unidades que têm consumo na planilha original, mas ficaram sem a estimativa de emissão;
-   o banco calcula pelo mesmo método (GWh x fator do submercado). É por isso que a monografia cita 93. */
-const SEM_EMISSAO_NA_PLANILHA=new Set(['Latitude.sh MH1','TIVIT Sao Paulo']);
 const n_=(n,um,varios)=>`${fmtInt(n)} ${n===1?um:varios}`;
 function notaConsumo(rows,comConsumo,medicoes,total){
   const lig=rows.filter(r=>r.consumoId!=null);
@@ -94,17 +98,20 @@ function notaConsumo(rows,comConsumo,medicoes,total){
   const proprias=lig.filter(r=>!/^inclu/i.test(r.status||''));
   const zero=proprias.filter(r=>!(r.consumo>0));
   const comValor=proprias.filter(r=>r.consumo>0);
-  const semEmissao=comValor.filter(r=>SEM_EMISSAO_NA_PLANILHA.has(r.nome));
+  /* Unidades com consumo, mas sem estimativa de emissão na base (como na monografia) */
+  const semEmissao=comValor.filter(r=>r.co2==null);
   const comEmissao=comValor.length-semEmissao.length;
   const partes=[`* Considera só as parcelas de consumo registradas na CCEE (mercado livre) em 2025, que são apenas parte do consumo de cada data center.`];
   if(!comConsumo) return partes[0]+' Nenhuma unidade com esses filtros tem esse dado.';
   partes.push(`${n_(comEmissao,'unidade tem','unidades têm')} consumo e emissão estimada na própria linha da base.`);
-  if(semEmissao.length) partes.push(`${semEmissao.length===1?'Outra tem':`Outras ${semEmissao.length} têm`} consumo registrado, mas estava${semEmissao.length===1?'':'m'} sem a estimativa de emissão, calculada aqui pelo mesmo método.`);
+  if(semEmissao.length) partes.push(`${semEmissao.length===1?'Outra tem':`Outras ${semEmissao.length} têm`} consumo registrado, mas sem estimativa de emissão na base.`);
   const resto=[];
   if(doCampus.length) resto.push(`${n_(doCampus.length,'aparece','aparecem')} só como parte do consumo de um campus`);
   if(zero.length) resto.push(`${fmtInt(zero.length)} com consumo zero`);
   if(resto.length) partes.push(`Além disso, ${resto.join(' e ')}.`);
   partes.push(`Como a CCEE às vezes registra vários prédios de um mesmo campus numa única parcela, essas ${fmtInt(comConsumo)} unidades correspondem a ${n_(medicoes,'medição','medições diferentes')} (${fmtInt(total)} GWh), cada uma contada uma vez só. A média divide o consumo de cada campus entre os seus prédios.`);
+  const cand=rows.filter(r=>r.candidato).length;
+  if(cand) partes.push(`${cand===1?'Fica':'Ficam'} de fora ${n_(cand,'unidade candidata','unidades candidatas')}: a parcela encontrada na CCEE ainda não foi confirmada como do data center.`);
   return partes.join(' ');
 }
 function renderKpis(rows){
@@ -185,6 +192,7 @@ function renderCo2(rows){
   el.innerHTML=svgEl(w,h,g); attachTip(el);
 }
 
+const CAND_TIP='Parcela encontrada na CCEE, ainda não confirmada como do data center. Não entra nos totais.';
 const COLS=[['nome','Data center'],['empresa','Operador'],['cidade','Cidade'],['uf','UF'],['tipo','Tipo'],['situacao','Situação'],['consumo','Consumo CCEE (GWh/ano)',1],['co2','CO₂ estimado (t/ano)',1],['pue','PUE',1],['wue','WUE (L/kWh)',1]];
 function renderTable(rows){
   const k=state.sortKey, dir=state.sortDir;
@@ -195,7 +203,8 @@ function renderTable(rows){
     return `<th class="${num?'num':''}"${s}><button type="button" data-sort="${key}"${s}>${label}${arrow}</button></th>`;
   }).join('')+'</tr></thead>';
   const campus=d=>d.abrangencia==='campus'?' <span class="na" title="Consumo do campus inteiro, compartilhado entre as unidades dele">campus</span>':'';
-  const body='<tbody>'+(sorted.length?sorted.map(d=>`<tr><td>${esc(d.nome)}</td><td>${esc(d.empresa)}</td><td>${esc(d.cidade)}</td><td>${d.uf}</td><td>${TIPO_NOME[d.tipo]||''}</td><td>${SITUACAO_NOME[d.situacao]||''}</td><td class="num">${dash(d.consumo,v=>fmt(v,1)+campus(d))}</td><td class="num">${dash(d.co2,v=>fmtInt(v))}</td><td class="num">${dash(d.pue,v=>fmt(v))}</td><td class="num">${dash(d.wue,v=>fmt(v))}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" class="empty">Nenhum data center com esses filtros. Troque os filtros.</td></tr>`)+'</tbody>';
+  const consumoCel=d=>d.candidato?`<span class="na" title="${CAND_TIP}">${fmt(d.consumoCand,1)} candidato</span>`:dash(d.consumo,v=>fmt(v,1)+campus(d));
+  const body='<tbody>'+(sorted.length?sorted.map(d=>`<tr><td>${esc(d.nome)}</td><td>${esc(d.empresa)}</td><td>${esc(d.cidade)}</td><td>${d.uf}</td><td>${TIPO_NOME[d.tipo]||''}</td><td>${SITUACAO_NOME[d.situacao]||''}</td><td class="num">${consumoCel(d)}</td><td class="num">${dash(d.co2,v=>fmtInt(v))}</td><td class="num">${dash(d.pue,v=>fmt(v))}</td><td class="num">${dash(d.wue,v=>fmt(v))}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" class="empty">Nenhum data center com esses filtros. Troque os filtros.</td></tr>`)+'</tbody>';
   $('#dc-table').innerHTML=head+body;
 }
 
@@ -261,7 +270,8 @@ function renderDetail(st){
   el.innerHTML=`<h2 style="font-size:1.15rem;margin-bottom:4px">${UF_NOME[uf]} (${uf})</h2>
     <p class="note" style="margin:0 0 16px">${s.n} data center${s.n>1?'s':''}${s.consumo?`, ${fmtInt(s.consumo)} GWh/ano na CCEE, ${fmtInt(s.co2)} tCO₂eq/ano`:''}</p>
     <div class="detail-scroll"><table><thead><tr><th>Data center</th><th>Situação</th><th class="num">GWh</th></tr></thead>
-    <tbody>${rows.map(d=>`<tr><td>${esc(d.nome)}<br><span class="na">${esc(d.empresa)}</span></td><td>${SITUACAO_NOME[d.situacao]||''}</td><td class="num">${dash(d.consumo,v=>fmt(v,1))}</td></tr>`).join('')}</tbody></table></div>`;
+    <tbody>${rows.map(d=>`<tr><td>${esc(d.nome)}<br><span class="na">${esc(d.empresa)}</span></td><td>${SITUACAO_NOME[d.situacao]||''}</td><td class="num">${d.candidato?`<span class="na" title="${CAND_TIP}">${fmt(d.consumoCand,1)}*</span>`:dash(d.consumo,v=>fmt(v,1))}</td></tr>`).join('')}</tbody></table></div>
+    ${s.rows.some(d=>d.candidato)?'<p class="note" style="margin:8px 0 0">* Candidato: parcela da CCEE ainda não confirmada como do data center, fora dos totais.</p>':''}`;
 }
 $('#m-metric').onchange=e=>{mstate.metric=e.target.value;renderMapa()};
 $('#m-tipo').onchange=e=>{mstate.tipo=e.target.value;renderMapa()};

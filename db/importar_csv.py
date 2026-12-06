@@ -187,10 +187,15 @@ def main(path):
         key = (r['CNPJ'].strip(), gwh)
         if key not in cons_key:
             reg = UF_REGIAO.get(r['uf_ok'])
+            # Sem emissão na planilha (mas com consumo) = sem fator: o banco não estima,
+            # para os totais baterem com os da monografia.
+            sem_emissao = gwh > 0 and not r.get('Emissão CO² (tCO₂eq)', '').strip()
             cons.append({'id': len(cons) + 1, 'gwh': gwh,
                          'abr': ABRANGENCIA.get(r['energia_nivel'].strip(), 'parcela_de_carga'),
-                         'fator': FATOR.get(reg), 'cnpj': cnpjs(r['CNPJ']) or None,
-                         'obs': r['energia_status'].strip() or None})
+                         'fator': None if sem_emissao else FATOR.get(reg), 'cnpj': cnpjs(r['CNPJ']) or None,
+                         'obs': r['energia_status'].strip() or None,
+                         # "não (candidato)" = a parcela da CCEE pode não ser do data center; fica fora dos totais
+                         'val': 0 if r.get('somar_energia', '').strip() == 'não (candidato)' else 1})
             cons_key[key] = len(cons)
         por_unidade[r['Unidade'].strip()] = cons_key[key]
 
@@ -232,9 +237,9 @@ def main(path):
             op_id[n], q(n), q('; '.join(o['razao']) or None), q(json.dumps(o['cnpjs'], ensure_ascii=False) if o['cnpjs'] else None)))
     for c in cons:
         out.append('INSERT INTO consumo (id, ano, energia_gwh, abrangencia, fator_emissao, cnpj_ccee, fonte, observacao, validado) '
-                   'VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 0);' % (
+                   'VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);' % (
                        c['id'], ANO_CONSUMO, q(c['gwh']), q(c['abr']), q(c['fator']),
-                       q(json.dumps(c['cnpj'], ensure_ascii=False) if c['cnpj'] else None), q('CCEE'), q(c['obs'])))
+                       q(json.dumps(c['cnpj'], ensure_ascii=False) if c['cnpj'] else None), q('CCEE'), q(c['obs']), c['val']))
     for d in dcs:
         out.append('INSERT INTO data_center (id, unidade, operador_id, tipo, situacao, fontes_que_listam, cidade, uf, cep, '
                    'latitude, longitude, status_energia, consumo_id) VALUES (%s);' % ', '.join(q(x) for x in (

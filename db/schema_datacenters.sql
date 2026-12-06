@@ -37,7 +37,8 @@ CREATE TABLE consumo (
                    CHECK (cnpj_ccee IS NULL OR json_valid(cnpj_ccee)),
     fonte          TEXT,                        -- ex.: 'CCEE'
     observacao     TEXT,                        -- ex.: 'soma do campus do operador na cidade'
-    validado       INTEGER NOT NULL DEFAULT 0   -- 0 = não conferido, 1 = conferido por você
+    validado       INTEGER NOT NULL DEFAULT 0   -- 1 = parcela confirmada como do data center (somar_energia "sim"/"não");
+                                                -- 0 = candidata ("não (candidato)"): aparece na tabela, mas fica fora dos totais
                    CHECK (validado IN (0, 1))
 );
 

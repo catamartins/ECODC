@@ -87,6 +87,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px s
 .chart .lbl{fill:var(--ink);font-size:13px}
 .empty{padding:32px 0;color:var(--muted);font-size:15px}
 .kpis+.kpi-note{margin:-28px 0 40px}
+.detail-scroll{max-height:460px;overflow:auto}
 .na{color:var(--muted)}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:6px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));z-index:5}
 .tip b{font-weight:600}
@@ -99,6 +100,10 @@ th{font-weight:600;font-size:13px;color:var(--muted)}
 th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 th button[aria-sort]{color:var(--ink)}
 td.num,th.num{text-align:right}
+#dc-table{font-size:14px;min-width:960px}
+#dc-table th,#dc-table td{padding:10px 8px;white-space:normal;vertical-align:top}
+#dc-table td:nth-child(-n+2){min-width:150px}
+#dc-table td.num{white-space:nowrap}
 tbody tr:hover{background:var(--surface)}
 
 /* Mapa */

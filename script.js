@@ -1,66 +1,54 @@
-/* ---------- Dados (trocar pela consulta ao banco depois) ---------- */
+/* ---------- Dados: vêm do banco D1 pela API do Worker (src/worker.js) ---------- */
 const UF_REGIAO={AC:'Norte',AM:'Norte',AP:'Norte',PA:'Norte',RO:'Norte',RR:'Norte',TO:'Norte',AL:'Nordeste',BA:'Nordeste',CE:'Nordeste',MA:'Nordeste',PB:'Nordeste',PE:'Nordeste',PI:'Nordeste',RN:'Nordeste',SE:'Nordeste',DF:'Centro-Oeste',GO:'Centro-Oeste',MT:'Centro-Oeste',MS:'Centro-Oeste',ES:'Sudeste',MG:'Sudeste',RJ:'Sudeste',SP:'Sudeste',PR:'Sul',RS:'Sul',SC:'Sul'};
 const UF_NOME={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
-const TIPOS={col:'Colocation',hip:'Hiperescala',ent:'Corporativo',pub:'Órgão público'};
-/* DADOS DE EXEMPLO: trocar pela consulta ao banco quando ele existir.
-   Colunas: empresa  uf  tipo  MW  consumo(GWh/ano, parcelas CCEE)  PUE  WUE(L/kWh)
-   "-" = sem dado. Como no levantamento real, só 4 operadoras (A, B, D, G) divulgam PUE/WUE. */
-const RAW=`A SP col 32 180 1.42 0.38
-A SP col 24 140 1.48 0.41
-A RJ col 18 105 1.51 0.35
-A CE col 12 70 1.55 0.30
-A MT ent 2 12 1.89 0.55
-B SP hip 60 380 1.28 0.22
-B SP hip 48 300 1.31 0.25
-B RS hip 30 190 1.33 0.18
-B SP col 26 150 1.39 0.29
-C SP col 14 85 - -
-C PR col 9 55 - -
-C SC col 6 36 - -
-C SP col 11 66 - -
-D RJ col 22 130 1.45 0.33
-D CE col 16 95 1.49 0.27
-D PE col 8 48 1.57 0.31
-D ES col 6 36 1.54 0.32
-E SP ent 4 - - -
-E MG ent 3 18 - -
-E DF pub 5 30 - -
-F DF pub 7 42 - -
-F GO pub 3 - - -
-F BA pub 4 24 - -
-G SP hip 40 250 1.25 0.28
-G MG hip 20 125 1.36 0.31
-G CE hip 35 220 1.30 0.24
-H RS col 5 30 - -
-H SP col 10 60 - -
-H AM ent 2 12 - -
-H PA ent 2 - - -`;
-/* Intensidade média de carbono por região (g CO2/kWh), Electricity Maps, conforme o TCC.
-   Sudeste ainda sem valor definido: fica de fora da estimativa de CO2 até ser preenchido. */
-const INTENSIDADE={Norte:154,Nordeste:40,'Centro-Oeste':97,Sudeste:null,Sul:90};
+const TIPO_NOME={colocation:'Colocation',hyperscale:'Hiperescala',corporativo:'Corporativo',telecom:'Operadora de telecom',provedor_regional:'Provedor regional',orgao_publico:'Órgão público',pix:'Ponto de troca de tráfego (PIX)',cripto:'Mineração de criptomoeda',nao_identificado:'Não identificado'};
+const SITUACAO_NOME={em_operacao:'Em operação',em_construcao:'Em construção',projeto_anunciado:'Projeto anunciado',nao_encontrado:'Não encontrado'};
+const NATUREZA_NOME={media_do_portfolio:'média do portfólio da operadora',especifico:'valor da unidade'};
 const REGIOES=['Norte','Nordeste','Centro-Oeste','Sudeste','Sul'];
 /* Cor fixa por região (paleta categórica validada, sempre na mesma ordem) */
 const COR_REGIAO={Norte:'#257de0',Nordeste:'#f47230','Centro-Oeste':'#00b894',Sudeste:'#f2a600',Sul:'#ee7fac'};
-const num=v=>v==='-'?null:+v;
-const seq={};
-const DCS=RAW.trim().split('\n').map((l,i)=>{
-  const [e,uf,t,mw,gwh,pue,wue]=l.trim().split(/\s+/);
-  const k=e+uf; seq[k]=(seq[k]||0)+1;
-  const regiao=UF_REGIAO[uf], consumo=num(gwh), f=INTENSIDADE[regiao];
-  /* GWh -> kWh (x1.000.000), x g/kWh = g, / 1.000.000 = t; ou seja, t = GWh x g/kWh */
-  const co2=consumo!=null&&f!=null?consumo*f:null;
-  return {id:i+1,nome:`${e}-${uf}${seq[k]}`,empresa:'Empresa '+e,uf,regiao,tipo:TIPOS[t],mw:+mw,consumo,co2,pue:num(pue),wue:num(wue)};
-});
+
+let DCS=[], INDS=[], carregado=false, erroCarga=null;
+
+async function carregar(){
+  try{
+    const [a,b]=await Promise.all([fetch('/api/data-centers'),fetch('/api/indicadores')]);
+    if(!a.ok||!b.ok)throw new Error('API respondeu '+a.status+'/'+b.status);
+    const [dcs,inds]=await Promise.all([a.json(),b.json()]);
+    DCS=dcs.map(d=>({
+      id:d.id, nome:d.unidade, empresa:d.operador||'Sem operador', cidade:d.cidade||'', uf:d.uf||'',
+      regiao:UF_REGIAO[d.uf]||'', tipo:d.tipo||'nao_identificado', situacao:d.situacao,
+      consumoId:d.consumo_id, consumo:d.energia_gwh, abrangencia:d.abrangencia, co2:d.emissao_tco2,
+      pue:null, wue:null
+    }));
+    INDS=inds;
+    /* PUE/WUE de cada unidade: o valor da própria unidade vale mais que a média do portfólio */
+    const porId=new Map(DCS.map(d=>[d.id,d]));
+    [...INDS].sort((x,y)=>(x.natureza==='especifico')-(y.natureza==='especifico')).forEach(i=>{
+      const k=i.tipo.toLowerCase();
+      if(i.data_center_id){const d=porId.get(i.data_center_id); if(d)d[k]=i.valor;}
+      else DCS.filter(d=>d.empresa===i.operador).forEach(d=>{d[k]=i.valor});
+    });
+    carregado=true;
+  }catch(e){erroCarga=e;console.error('Falha ao carregar dados',e);}
+  renderMini();
+  if(current==='dados')renderDados();
+  if(current==='mapa')renderMapa();
+}
 
 /* ---------- Utilidades ---------- */
 const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const fmtInt=v=>v.toLocaleString('pt-BR');
-const has=(rows,key)=>rows.filter(r=>r[key]!=null);
-const wavg=(rows,key)=>{const rs=has(rows,key),mw=rs.reduce((s,r)=>s+r.mw,0);return mw?rs.reduce((s,r)=>s+r[key]*r.mw,0)/mw:0};
+const fmtInt=v=>Math.round(v).toLocaleString('pt-BR');
+const fmtCompact=v=>v.toLocaleString('pt-BR',{notation:'compact',maximumFractionDigits:1});
 const dash=(v,f)=>v==null?'<span class="na">—</span>':f(v);
 const svgEl=(w,h,inner)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">${inner}</svg>`;
 const NAVY='#1E4466';
+const AVISO_ERRO='<p class="empty">Não foi possível carregar os dados agora. Recarregue a página em alguns instantes.</p>';
+const AVISO_CARREGANDO='<p class="empty">Carregando dados…</p>';
+/* Soma consumo/emissão sem repetir medições de campus (várias unidades apontam para o mesmo consumo) */
+function somaMedicoes(rows,key){const vistos=new Map();rows.forEach(r=>{if(r.consumoId!=null&&r[key]!=null)vistos.set(r.consumoId,r[key])});let s=0;vistos.forEach(v=>s+=v);return {total:s,medicoes:vistos.size};}
 
 /* Tooltip compartilhado: qualquer elemento com data-tip dentro de .chart */
 function attachTip(container){
@@ -78,81 +66,103 @@ function attachTip(container){
   container.onpointerleave=()=>{tip.hidden=true};
 }
 
+/* Preenche os filtros de tipo com os tipos do banco */
+['#f-tipo','#m-tipo'].forEach(sel=>{$(sel).insertAdjacentHTML('beforeend',Object.entries(TIPO_NOME).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''))});
+$('#f-situacao').insertAdjacentHTML('beforeend',Object.entries(SITUACAO_NOME).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
+
 /* ---------- Página Dados ---------- */
-const state={regiao:'',tipo:'',metric:'pue',sortKey:'pue',sortDir:1};
-function filtered(){return DCS.filter(d=>(!state.regiao||d.regiao===state.regiao)&&(!state.tipo||d.tipo===state.tipo));}
+const state={regiao:'',tipo:'',situacao:'',metric:'pue',sortKey:'consumo',sortDir:-1};
+function filtered(){return DCS.filter(d=>(!state.regiao||d.regiao===state.regiao)&&(!state.tipo||d.tipo===state.tipo)&&(!state.situacao||d.situacao===state.situacao));}
+
+/* Indicador por operadora (média simples dos valores divulgados), só para quem tem unidade no filtro */
+function porOperadora(rows,metric){
+  const ids=new Set(rows.map(r=>r.id)), ops=new Set(rows.map(r=>r.empresa)), by={};
+  INDS.filter(i=>i.tipo.toLowerCase()===metric&&(i.data_center_id?ids.has(i.data_center_id):ops.has(i.operador))).forEach(i=>{
+    (by[i.operador]=by[i.operador]||[]).push(i);
+  });
+  return Object.entries(by).map(([empresa,is])=>({empresa,val:is.reduce((s,i)=>s+i.valor,0)/is.length,inds:is,
+    n:rows.filter(r=>r.empresa===empresa).length})).sort((a,b)=>a.val-b.val);
+}
 
 function renderKpis(rows){
-  const c=has(rows,'consumo'), p=has(rows,'pue'), w=has(rows,'wue');
-  const media=c.length?c.reduce((s,r)=>s+r.consumo,0)/c.length:null;
+  const {total,medicoes}=somaMedicoes(rows,'consumo');
+  const comConsumo=rows.filter(r=>r.consumoId!=null).length;
+  const media=comConsumo?total/comConsumo:null;
+  const p=porOperadora(rows,'pue'), w=porOperadora(rows,'wue');
+  const mp=p.length?p.reduce((s,d)=>s+d.val,0)/p.length:null, mw=w.length?w.reduce((s,d)=>s+d.val,0)/w.length:null;
   const k=[
     [fmtInt(rows.length),'unidades mapeadas'],
-    [media==null?'—':fmt(media,0)+' GWh','consumo médio por unidade, por ano*'],
-    [p.length?fmt(wavg(rows,'pue')):'—',`PUE médio, ponderado pela capacidade (${p.length} de ${rows.length} unidades com dado)`],
-    [w.length?fmt(wavg(rows,'wue')):'—',`WUE médio em L/kWh, ponderado pela capacidade (${w.length} de ${rows.length} unidades com dado)`]
+    [media==null?'—':fmt(media,1)+' GWh','consumo médio por unidade, por ano*'],
+    [mp==null?'—':fmt(mp),`PUE médio entre as operadoras que divulgam (${p.length})`],
+    [mw==null?'—':fmt(mw),`WUE médio em L/kWh entre as operadoras que divulgam (${w.length})`]
   ];
   $('#kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
-  $('#kpi-note').textContent=`* Considera só as parcelas de energia que cada unidade tem registradas na CCEE (mercado livre), não o consumo total do data center. ${c.length} de ${rows.length} unidades têm esse dado.`;
+  $('#kpi-note').textContent=`* Considera só as parcelas de energia registradas na CCEE (mercado livre) em 2025, não o consumo total do data center. Quando a CCEE só tem o consumo de um campus inteiro, o valor é dividido entre as unidades do campus. ${comConsumo} de ${rows.length} unidades têm esse dado (${medicoes} medições, ${fmtInt(total)} GWh no total).`;
   $('#count').textContent=`Mostrando ${rows.length} de ${DCS.length} unidades`;
 }
 
 function renderRanking(rows){
-  const el=$('#ranking'); const m=state.metric;
-  const by={};
-  has(rows,m).forEach(r=>{(by[r.empresa]=by[r.empresa]||[]).push(r)});
-  const data=Object.entries(by).map(([empresa,rs])=>({empresa,n:rs.length,mw:rs.reduce((s,r)=>s+r.mw,0),val:wavg(rs,m)})).sort((a,b)=>a.val-b.val);
-  if(!data.length){el.innerHTML='<p class="empty">Nenhuma operadora divulga esse indicador para as unidades com esses filtros. Troque a região ou o tipo.</p>';return;}
-  const w=Math.max(280,el.clientWidth), labelW=86, valW=44, rowH=32, top=4, bottom=26;
+  const el=$('#ranking'); const m=state.metric, data=porOperadora(rows,m);
+  $('#rank-sub').textContent=(m==='pue'?'PUE':'WUE em L/kWh')+' divulgado por cada operadora. Menor é melhor. Só aparecem operadoras que divulgam o indicador.';
+  if(!data.length){el.innerHTML='<p class="empty">Nenhuma operadora divulga esse indicador para as unidades com esses filtros. Troque os filtros.</p>';return;}
+  const w=Math.max(280,el.clientWidth), labelW=130, valW=44, rowH=32, top=4, bottom=26;
   const plotW=w-labelW-valW, h=top+data.length*rowH+bottom;
-  const max=m==='pue'?2.2:1.0, ticks=m==='pue'?[0,0.5,1,1.5,2]:[0,0.25,0.5,0.75,1];
+  const max=m==='pue'?2.0:Math.max(0.2,Math.ceil(Math.max(...data.map(d=>d.val))*10)/10), ticks=m==='pue'?[0,0.5,1,1.5,2]:[0,max/2,max];
   const x=v=>labelW+v/max*plotW;
   let g='';
-  ticks.forEach(t=>{g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${h-bottom}" stroke="#E4E7E2"/><text x="${x(t)}" y="${h-8}" text-anchor="middle">${fmt(t,t%1?(m==='wue'?2:1):0)}</text>`});
+  ticks.forEach(t=>{g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${h-bottom}" stroke="#E4E7E2"/><text x="${x(t)}" y="${h-8}" text-anchor="middle">${fmt(t,t%1?2:0)}</text>`});
   data.forEach((d,i)=>{
     const y=top+i*rowH, bw=Math.max(2,x(d.val)-labelW);
-    const tip=`<b>${d.empresa}</b><br>${m.toUpperCase()} médio: ${fmt(d.val)}<br>${d.n} data center${d.n>1?'s':''}, ${fmtInt(d.mw)} MW`;
-    g+=`<g data-tip='${tip}'>
+    const det=d.inds.map(i=>`${esc(i.unidade||NATUREZA_NOME[i.natureza])}${i.ano_referencia?', '+i.ano_referencia:''}`).join('<br>');
+    const tip=esc(`<b>${esc(d.empresa)}</b><br>${m.toUpperCase()}: ${fmt(d.val)}<br>${det}<br>${d.n} unidade${d.n>1?'s':''} no filtro`);
+    g+=`<g data-tip="${tip}">
       <rect x="0" y="${y}" width="${w}" height="${rowH}" fill="transparent"/>
-      <text class="lbl" x="${labelW-10}" y="${y+rowH/2+4}" text-anchor="end">${d.empresa}</text>
+      <text class="lbl" x="${labelW-10}" y="${y+rowH/2+4}" text-anchor="end">${esc(d.empresa.length>18?d.empresa.slice(0,17)+'…':d.empresa)}</text>
       <rect x="${labelW}" y="${y+8}" width="${bw}" height="${rowH-16}" rx="3" fill="${NAVY}"/>
       <text class="lbl" x="${labelW+bw+6}" y="${y+rowH/2+4}">${fmt(d.val)}</text>
     </g>`;
   });
   el.innerHTML=svgEl(w,h,g); attachTip(el);
-  $('#rank-sub').textContent=(m==='pue'?'PUE médio ponderado pela capacidade.':'WUE médio em L/kWh, ponderado pela capacidade.')+' Menor é melhor. Só aparecem operadoras que divulgam o indicador.';
 }
 
-/* Emissão estimada de CO2 por operadora, empilhada por região */
+/* Emissão estimada de CO2 por operadora, empilhada por região (10 maiores + "Outras") */
 const roundRight=(x,y,w,h,r)=>{r=Math.min(r,w,h/2);return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`};
 function renderCo2(rows){
-  const el=$('#co2');
-  $('#co2-legend').innerHTML=REGIOES.map(r=>`<span class="key"><span class="sw" style="background:${COR_REGIAO[r]}"></span>${r}${INTENSIDADE[r]==null?' (sem fator ainda)':''}</span>`).join('');
+  const el=$('#co2'), TOP=10;
+  $('#co2-legend').innerHTML=REGIOES.map(r=>`<span class="key"><span class="sw" style="background:${COR_REGIAO[r]}"></span>${r}</span>`).join('');
+  const med=new Map(); /* consumoId -> {empresa, regiao, t} sem repetir campus */
+  rows.forEach(r=>{if(r.consumoId!=null&&r.co2!=null&&!med.has(r.consumoId))med.set(r.consumoId,{empresa:r.empresa,regiao:r.regiao,t:r.co2})});
   const by={};
-  has(rows,'co2').forEach(r=>{const e=(by[r.empresa]=by[r.empresa]||{empresa:r.empresa,total:0,reg:{}});e.total+=r.co2;e.reg[r.regiao]=(e.reg[r.regiao]||0)+r.co2;});
-  const data=Object.values(by).sort((a,b)=>b.total-a.total);
-  if(!data.length){el.innerHTML='<p class="empty">Nenhuma unidade com consumo e fator de emissão para esses filtros. Troque a região ou o tipo.</p>';return;}
-  const w=Math.max(280,el.clientWidth), labelW=86, valW=64, rowH=32, top=4, bottom=26, gap=2;
+  med.forEach(({empresa,regiao,t})=>{const e=(by[empresa]=by[empresa]||{empresa,total:0,reg:{}});e.total+=t;e.reg[regiao]=(e.reg[regiao]||0)+t;});
+  let data=Object.values(by).filter(d=>d.total>0).sort((a,b)=>b.total-a.total);
+  if(data.length>TOP){
+    const resto=data.slice(TOP), outras={empresa:`Outras (${resto.length})`,total:0,reg:{}};
+    resto.forEach(d=>{outras.total+=d.total;Object.entries(d.reg).forEach(([r,t])=>outras.reg[r]=(outras.reg[r]||0)+t)});
+    data=[...data.slice(0,TOP),outras];
+  }
+  if(!data.length){el.innerHTML='<p class="empty">Nenhuma unidade com consumo registrado para esses filtros. Troque os filtros.</p>';return;}
+  const w=Math.max(280,el.clientWidth), labelW=130, valW=70, rowH=32, top=4, bottom=26, gap=2;
   const plotW=w-labelW-valW, h=top+data.length*rowH+bottom;
-  const rawMax=Math.max(...data.map(d=>d.total)), stepT=Math.pow(10,Math.floor(Math.log10(rawMax)))*(rawMax/Math.pow(10,Math.floor(Math.log10(rawMax)))>5?2:1);
+  const rawMax=Math.max(...data.map(d=>d.total)), mag=Math.pow(10,Math.floor(Math.log10(rawMax))), stepT=mag*(rawMax/mag>5?2:1);
   const max=Math.ceil(rawMax/stepT)*stepT, x=v=>labelW+v/max*plotW;
   let g='';
-  for(let t=0;t<=max+1e-9;t+=stepT)g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${h-bottom}" stroke="#E4E7E2"/><text x="${x(t)}" y="${h-8}" text-anchor="middle">${fmtInt(t)}</text>`;
+  for(let t=0;t<=max+1e-9;t+=stepT)g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${h-bottom}" stroke="#E4E7E2"/><text x="${x(t)}" y="${h-8}" text-anchor="middle">${fmtCompact(t)}</text>`;
   data.forEach((d,i)=>{
     const y=top+i*rowH+8, bh=rowH-16, segs=REGIOES.filter(r=>d.reg[r]);
-    g+=`<text class="lbl" x="${labelW-10}" y="${y+bh/2+4}" text-anchor="end">${d.empresa}</text>`;
+    g+=`<text class="lbl" x="${labelW-10}" y="${y+bh/2+4}" text-anchor="end">${esc(d.empresa.length>18?d.empresa.slice(0,17)+'…':d.empresa)}</text>`;
     let acc=0;
     segs.forEach((r,j)=>{
       const x0=x(acc), x1=x(acc+d.reg[r]); acc+=d.reg[r];
       const last=j===segs.length-1, sw=Math.max(1,x1-x0-(last?0:gap));
-      const tip=`<b>${d.empresa}</b>, ${r}<br>${fmtInt(Math.round(d.reg[r]))} tCO₂eq por ano (${fmt(d.reg[r]/d.total*100,0)}% da operadora)`;
-      g+=`<g data-tip='${tip}'><rect x="${x0}" y="${y-8}" width="${Math.max(sw,1)}" height="${rowH}" fill="transparent"/>${last?`<path d="${roundRight(x0,y,sw,bh,4)}" fill="${COR_REGIAO[r]}"/>`:`<rect x="${x0}" y="${y}" width="${sw}" height="${bh}" fill="${COR_REGIAO[r]}"/>`}</g>`;
+      const tip=esc(`<b>${esc(d.empresa)}</b>, ${r}<br>${fmtInt(d.reg[r])} tCO₂eq por ano (${fmt(d.reg[r]/d.total*100,0)}% do total)`);
+      g+=`<g data-tip="${tip}"><rect x="${x0}" y="${y-8}" width="${sw}" height="${rowH}" fill="transparent"/>${last?`<path d="${roundRight(x0,y,sw,bh,4)}" fill="${COR_REGIAO[r]}"/>`:`<rect x="${x0}" y="${y}" width="${sw}" height="${bh}" fill="${COR_REGIAO[r]}"/>`}</g>`;
     });
-    g+=`<text class="lbl" x="${x(d.total)+6}" y="${y+bh/2+4}">${fmtInt(Math.round(d.total))} t</text>`;
+    g+=`<text class="lbl" x="${x(d.total)+6}" y="${y+bh/2+4}">${fmtCompact(d.total)} t</text>`;
   });
   el.innerHTML=svgEl(w,h,g); attachTip(el);
 }
 
-const COLS=[['nome','Data center'],['empresa','Empresa'],['uf','UF'],['tipo','Tipo'],['mw','Capacidade (MW)',1],['consumo','Consumo CCEE (GWh/ano)',1],['co2','CO₂ estimado (t/ano)',1],['pue','PUE',1],['wue','WUE (L/kWh)',1]];
+const COLS=[['nome','Data center'],['empresa','Operador'],['cidade','Cidade'],['uf','UF'],['tipo','Tipo'],['situacao','Situação'],['consumo','Consumo CCEE (GWh/ano)',1],['co2','CO₂ estimado (t/ano)',1],['pue','PUE',1],['wue','WUE (L/kWh)',1]];
 function renderTable(rows){
   const k=state.sortKey, dir=state.sortDir;
   const sorted=[...rows].sort((a,b)=>{const A=a[k],B=b[k];if(A==null||B==null)return (A==null)-(B==null);return (A>B?1:A<B?-1:0)*dir;});
@@ -161,22 +171,27 @@ function renderTable(rows){
     const arrow=key===k?(dir>0?' ▲':' ▼'):'';
     return `<th class="${num?'num':''}"${s}><button type="button" data-sort="${key}"${s}>${label}${arrow}</button></th>`;
   }).join('')+'</tr></thead>';
-  const body='<tbody>'+(sorted.length?sorted.map(d=>`<tr><td>${d.nome}</td><td>${d.empresa}</td><td>${d.uf}</td><td>${d.tipo}</td><td class="num">${fmtInt(d.mw)}</td><td class="num">${dash(d.consumo,v=>fmtInt(v))}</td><td class="num">${dash(d.co2,v=>fmtInt(Math.round(v)))}</td><td class="num">${dash(d.pue,v=>fmt(v))}</td><td class="num">${dash(d.wue,v=>fmt(v))}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">Nenhum data center com esses filtros. Troque a região ou o tipo.</td></tr>`)+'</tbody>';
+  const campus=d=>d.abrangencia==='campus'?' <span class="na" title="Consumo do campus inteiro, compartilhado entre as unidades dele">campus</span>':'';
+  const body='<tbody>'+(sorted.length?sorted.map(d=>`<tr><td>${esc(d.nome)}</td><td>${esc(d.empresa)}</td><td>${esc(d.cidade)}</td><td>${d.uf}</td><td>${TIPO_NOME[d.tipo]||''}</td><td>${SITUACAO_NOME[d.situacao]||''}</td><td class="num">${dash(d.consumo,v=>fmt(v,1)+campus(d))}</td><td class="num">${dash(d.co2,v=>fmtInt(v))}</td><td class="num">${dash(d.pue,v=>fmt(v))}</td><td class="num">${dash(d.wue,v=>fmt(v))}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" class="empty">Nenhum data center com esses filtros. Troque os filtros.</td></tr>`)+'</tbody>';
   $('#dc-table').innerHTML=head+body;
 }
 
-function renderDados(){const r=filtered();renderKpis(r);renderRanking(r);renderCo2(r);renderTable(r);}
+function renderDados(){
+  if(!carregado){const msg=erroCarga?AVISO_ERRO:AVISO_CARREGANDO;['#kpis','#ranking','#co2','#dc-table'].forEach(s=>$(s).innerHTML=s==='#dc-table'?`<tbody><tr><td>${msg}</td></tr></tbody>`:msg);$('#kpi-note').textContent='';$('#count').textContent='';return;}
+  const r=filtered();renderKpis(r);renderRanking(r);renderCo2(r);renderTable(r);
+}
 
 $('#f-regiao').onchange=e=>{state.regiao=e.target.value;renderDados()};
 $('#f-tipo').onchange=e=>{state.tipo=e.target.value;renderDados()};
+$('#f-situacao').onchange=e=>{state.situacao=e.target.value;renderDados()};
 document.querySelectorAll('[data-metric]').forEach(b=>b.onclick=()=>{
   state.metric=b.dataset.metric;
   document.querySelectorAll('[data-metric]').forEach(o=>o.setAttribute('aria-pressed',o===b));
-  renderRanking(filtered());
+  if(carregado)renderRanking(filtered());
 });
 $('#dc-table').onclick=e=>{
   const b=e.target.closest('[data-sort]'); if(!b)return;
-  const k=b.dataset.sort; state.sortDir=state.sortKey===k?-state.sortDir:1; state.sortKey=k; renderTable(filtered());
+  const k=b.dataset.sort; state.sortDir=state.sortKey===k?-state.sortDir:(COLS.find(c=>c[0]===k)[2]?-1:1); state.sortKey=k; renderTable(filtered());
 };
 
 /* ---------- Página Mapa ---------- */
@@ -187,49 +202,55 @@ function ufStats(tipo){
   const out={};
   Object.keys(POS).forEach(uf=>{
     const rs=DCS.filter(d=>d.uf===uf&&(!tipo||d.tipo===tipo));
-    out[uf]={rows:rs,n:rs.length,mw:rs.reduce((s,r)=>s+r.mw,0),pue:rs.length?wavg(rs,'pue'):0};
+    out[uf]={rows:rs,n:rs.length,consumo:somaMedicoes(rs,'consumo').total,co2:somaMedicoes(rs,'co2').total};
   });
   return out;
 }
+/* Faixas por quantis: a distribuição é muito concentrada em SP, faixas iguais deixariam quase tudo na mais clara */
 function binner(vals){
-  const v=vals.filter(x=>x>0); if(!v.length)return {bin:()=>-1,edges:[]};
-  const lo=Math.min(...v), hi=Math.max(...v), step=(hi-lo)/5||1;
-  return {bin:x=>x<=0?-1:Math.min(4,Math.floor((x-lo)/step)),edges:[0,1,2,3,4].map(i=>[lo+i*step,lo+(i+1)*step])};
+  const v=vals.filter(x=>x>0).sort((a,b)=>a-b); if(!v.length)return {bin:()=>-1,edges:[]};
+  const cuts=[...new Set([0.2,0.4,0.6,0.8].map(p=>v[Math.floor(p*(v.length-1))]))];
+  const bounds=[v[0],...cuts.filter(c=>c>v[0]&&c<v[v.length-1]),v[v.length-1]];
+  const edges=bounds.slice(0,-1).map((a,i)=>[a,bounds[i+1]]);
+  const off=5-edges.length; /* usa os tons mais escuros quando há poucas faixas */
+  return {bin:x=>{if(x<=0)return -1;let i=edges.findIndex(([,b])=>x<=b);return (i<0?edges.length-1:i)+off;},edges,off};
 }
-function fmtMetric(m,v){return m==='pue'?fmt(v):fmtInt(Math.round(v));}
+function fmtMetric(m,v){return m==='n'?fmtInt(v):fmtCompact(v);}
 function renderMapa(){
+  if(!carregado){$('#tilemap').innerHTML=erroCarga?AVISO_ERRO:AVISO_CARREGANDO;$('#legend').innerHTML='';$('#detail').innerHTML='';return;}
   const st=ufStats(mstate.tipo), m=mstate.metric;
-  const {bin,edges}=binner(Object.values(st).map(s=>s[m]));
+  const {bin,edges,off}=binner(Object.values(st).map(s=>s[m]));
   $('#tilemap').innerHTML=Object.entries(POS).map(([uf,[r,c]])=>{
     const s=st[uf], b=bin(s[m]), bg=b<0?'#F1F2EF':SEQ[b];
-    const val=s.n?fmtMetric(m,s[m]):'0';
+    const val=s[m]>0?fmtMetric(m,s[m]):'0';
     return `<button type="button" class="tile${b>=3?' dark':''}" style="grid-row:${r+1};grid-column:${c+1};background:${bg}" data-uf="${uf}" aria-pressed="${mstate.sel===uf}" aria-label="${UF_NOME[uf]}: ${val}"><span class="uf">${uf}</span><span class="val">${val}</span></button>`;
   }).join('');
-  const unit={n:'data centers',mw:'MW',pue:'PUE médio'}[m];
-  $('#legend').innerHTML=edges.length?`<span>${unit}:</span>`+edges.map(([a,b],i)=>`<span class="key"><span class="sw" style="background:${SEQ[i]}"></span>${fmtMetric(m,a)} a ${fmtMetric(m,b)}</span>`).join('')+`<span class="key"><span class="sw" style="background:#F1F2EF;border:1px solid #DADDD8"></span>sem dados</span>`:'';
+  const unit={n:'data centers',consumo:'GWh/ano (CCEE)',co2:'tCO₂eq/ano'}[m];
+  $('#legend').innerHTML=edges.length?`<span>${unit}:</span>`+edges.map(([a,b],i)=>`<span class="key"><span class="sw" style="background:${SEQ[i+off]}"></span>${fmtMetric(m,a)} a ${fmtMetric(m,b)}</span>`).join('')+`<span class="key"><span class="sw" style="background:#F1F2EF;border:1px solid #DADDD8"></span>sem dados</span>`:'';
   renderDetail(st);
 }
 function renderDetail(st){
   const el=$('#detail'), uf=mstate.sel;
   if(!uf){el.innerHTML='<h2 style="font-size:1.15rem">Escolha um estado</h2><p class="note" style="margin:0">Toque em um quadrado para ver os data centers daquele estado.</p>';return;}
-  const s=st[uf];
-  if(!s.n){el.innerHTML=`<h2 style="font-size:1.15rem">${UF_NOME[uf]} (${uf})</h2><p class="note" style="margin:0">Nenhum data center registrado${mstate.tipo?' com o tipo '+mstate.tipo:''}. Troque o filtro de tipo ou escolha outro estado.</p>`;return;}
+  const s=st[uf], tipo=TIPO_NOME[mstate.tipo];
+  if(!s.n){el.innerHTML=`<h2 style="font-size:1.15rem">${UF_NOME[uf]} (${uf})</h2><p class="note" style="margin:0">Nenhum data center registrado${tipo?' com o tipo '+tipo:''}. Troque o filtro de tipo ou escolha outro estado.</p>`;return;}
+  const rows=[...s.rows].sort((a,b)=>(b.consumo??-1)-(a.consumo??-1)||a.nome.localeCompare(b.nome));
   el.innerHTML=`<h2 style="font-size:1.15rem;margin-bottom:4px">${UF_NOME[uf]} (${uf})</h2>
-    <p class="note" style="margin:0 0 16px">${s.n} data center${s.n>1?'s':''}, ${fmtInt(s.mw)} MW, PUE médio ${s.pue?fmt(s.pue):'sem dado'}</p>
-    <table><thead><tr><th>Data center</th><th>Tipo</th><th class="num">MW</th><th class="num">PUE</th><th class="num">WUE</th></tr></thead>
-    <tbody>${s.rows.map(d=>`<tr><td>${d.nome}</td><td>${d.tipo}</td><td class="num">${d.mw}</td><td class="num">${dash(d.pue,v=>fmt(v))}</td><td class="num">${dash(d.wue,v=>fmt(v))}</td></tr>`).join('')}</tbody></table>`;
+    <p class="note" style="margin:0 0 16px">${s.n} data center${s.n>1?'s':''}${s.consumo?`, ${fmtInt(s.consumo)} GWh/ano na CCEE, ${fmtInt(s.co2)} tCO₂eq/ano`:''}</p>
+    <div class="detail-scroll"><table><thead><tr><th>Data center</th><th>Situação</th><th class="num">GWh</th></tr></thead>
+    <tbody>${rows.map(d=>`<tr><td>${esc(d.nome)}<br><span class="na">${esc(d.empresa)}</span></td><td>${SITUACAO_NOME[d.situacao]||''}</td><td class="num">${dash(d.consumo,v=>fmt(v,1))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 $('#m-metric').onchange=e=>{mstate.metric=e.target.value;renderMapa()};
 $('#m-tipo').onchange=e=>{mstate.tipo=e.target.value;renderMapa()};
 $('#tilemap').onclick=e=>{const t=e.target.closest('[data-uf]');if(!t)return;mstate.sel=mstate.sel===t.dataset.uf?null:t.dataset.uf;renderMapa()};
 
 /* Miniatura do mapa no card da página inicial */
-(function(){
+function renderMini(){
   const st=ufStats(''); const {bin}=binner(Object.values(st).map(s=>s.n));
   const sz=20,gap=3; let g=`<rect width="200" height="160" fill="#F1F2EF"/>`;
   Object.entries(POS).forEach(([uf,[r,c]])=>{const b=bin(st[uf].n);g+=`<rect x="${30+c*(sz+gap)}" y="${-2+r*(sz+gap)}" width="${sz}" height="${sz}" rx="3" fill="${b<0?'#DCE0DA':SEQ[b]}"/>`});
   $('#mini-map').innerHTML=`<svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
-})();
+}
 
 /* ---------- Informativo: atalhos de seção ---------- */
 const smooth=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
@@ -256,5 +277,6 @@ function route(){
   if(pendingScroll){const id=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView())}
 }
 window.addEventListener('hashchange',route);
-let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(current==='dados'){const r=filtered();renderRanking(r);renderCo2(r);}},150)});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(current==='dados'&&carregado){const r=filtered();renderRanking(r);renderCo2(r);}},150)});
 route();
+carregar();

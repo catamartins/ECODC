@@ -108,7 +108,7 @@
       <a class="card" href="#mapa">
         <div class="text">
           <h2>Mapa de data centers</h2>
-          <p>Quantidade e capacidade por estado</p>
+          <p>Quantidade, consumo e emissão por estado</p>
         </div>
         <div class="art" aria-hidden="true" id="mini-map"></div>
       </a>
@@ -160,7 +160,11 @@
       <label class="field">Tipo de data center
         <select id="f-tipo">
           <option value="">Todos</option>
-          <option>Colocation</option><option>Hiperescala</option><option>Corporativo</option><option>Órgão público</option>
+        </select>
+      </label>
+      <label class="field">Situação
+        <select id="f-situacao">
+          <option value="">Todas</option>
         </select>
       </label>
       <span class="count" id="count" aria-live="polite"></span>
@@ -173,8 +177,8 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2 style="font-size:1.15rem;margin:0">Ranking por empresa</h2>
-            <p id="rank-sub">Média ponderada pela capacidade. Menor é melhor.</p>
+            <h2 style="font-size:1.15rem;margin:0">Ranking por operadora</h2>
+            <p id="rank-sub">Menor é melhor.</p>
           </div>
           <div class="seg" role="group" aria-label="Indicador do ranking">
             <button type="button" data-metric="pue" aria-pressed="true">PUE</button>
@@ -192,7 +196,7 @@
         </div>
         <div class="legend" id="co2-legend" style="margin:0 0 12px"></div>
         <div class="chart" id="co2"></div>
-        <p class="note" style="margin:12px 0 0">Estimativa: consumo das parcelas registradas na CCEE multiplicado pela intensidade média de carbono da região (Electricity Maps). O Sudeste fica de fora até definirmos o fator da região.</p>
+        <p class="note" style="margin:12px 0 0">Estimativa: consumo das parcelas registradas na CCEE em 2025 multiplicado pelo fator médio de emissão do submercado elétrico (Electricity Maps). Consumo de campus é contado uma vez só. Aparecem as 10 operadoras com maior emissão; as demais estão somadas em "Outras".</p>
       </div>
     </div>
 
@@ -220,14 +224,13 @@
       <label class="field">Mostrar
         <select id="m-metric">
           <option value="n">Quantidade</option>
-          <option value="mw">Capacidade (MW)</option>
-          <option value="pue">PUE médio</option>
+          <option value="consumo">Consumo na CCEE (GWh/ano)</option>
+          <option value="co2">Emissão estimada de CO₂ (t/ano)</option>
         </select>
       </label>
       <label class="field">Tipo de data center
         <select id="m-tipo">
           <option value="">Todos</option>
-          <option>Colocation</option><option>Hiperescala</option><option>Corporativo</option><option>Órgão público</option>
         </select>
       </label>
     </div>
@@ -418,14 +421,14 @@
     <div class="about-grid">
       <div>
         <h2>O TCC</h2>
-        <p>Os dados sobre data centers no Brasil existem, mas estão espalhados por mapeamentos com metodologias diferentes, e quase nenhum traz consumo de energia ou de água por unidade. O portal reúne, em um só lugar, o que já está publicado sobre cada data center (localização, capacidade e, quando existem, PUE e WUE) e indica a fonte de cada valor e o que está faltando. A inspiração veio do mapeamento do Cetic.br|NIC.br, que cruzou CNPJs com bases como PeeringDB e Data Center Map.</p>
+        <p>Os dados sobre data centers no Brasil existem, mas estão espalhados por mapeamentos com metodologias diferentes, e quase nenhum traz consumo de energia ou de água por unidade. O portal reúne, em um só lugar, o que já está publicado sobre cada data center (localização, situação, consumo de energia registrado na CCEE e, quando existem, PUE e WUE) e indica a fonte de cada valor e o que está faltando. A inspiração veio do mapeamento do Cetic.br|NIC.br, que cruzou CNPJs com bases como PeeringDB e Data Center Map.</p>
         <h3 style="margin-top:28px">Como os dados são montados</h3>
         <ol class="steps">
           <li>Extrair do Data Center Map as 247 unidades listadas no Brasil, com nome, endereço completo e situação (em operação, em construção ou não identificada, verificando endereço e CNPJ nesse último caso).</li>
           <li>Extrair do PeeringDB as instalações localizadas no Brasil, principalmente para identificar as unidades de cada operadora.</li>
           <li>Cruzar as duas bases para eliminar duplicidades e cruzar com os dados abertos de consumo por CNPJ da Câmara de Comercialização de Energia Elétrica (CCEE), que mostram parte do consumo real de quem está no mercado livre.</li>
           <li>Procurar PUE e WUE em sites institucionais e relatórios de sustentabilidade e ESG. Das dezenas de instalações identificadas, apenas 4 operadoras tinham essa informação.</li>
-          <li>Estimar as emissões de CO₂ de cada parcela de consumo com a intensidade média de carbono da região, segundo o Electricity Maps: Norte 154 g/kWh, Nordeste 40 g/kWh, Centro-Oeste 97 g/kWh, Sul 90 g/kWh, Sudeste <span class="placeholder">[valor]</span>. O consumo em GWh é convertido para kWh, multiplicado pela intensidade da região e convertido para toneladas de CO₂eq.</li>
+          <li>Estimar as emissões de CO₂ de cada parcela de consumo com a intensidade média de carbono da região, segundo o Electricity Maps: Norte 154 g/kWh, Nordeste 40 g/kWh, Centro-Oeste 97 g/kWh, Sul 90 g/kWh, Sudeste 97 g/kWh (mesmo submercado do Centro-Oeste). O consumo em GWh é convertido para kWh, multiplicado pela intensidade da região e convertido para toneladas de CO₂eq.</li>
         </ol>
         <p style="margin-top:20px">O portal parte das mesmas fontes públicas e voluntárias dos outros mapeamentos e tem limites de cobertura. O que ele acrescenta não é uma contagem mais completa, e sim um dado por unidade com origem rastreável: cada valor diz se foi declarado pela operadora, obtido de base pública ou estimado, e a ausência de dado também aparece.</p>
       </div>

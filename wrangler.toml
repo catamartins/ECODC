@@ -1,0 +1,10 @@
+# Configuração do Wrangler (ferramenta de terminal da Cloudflare).
+# Serve para os comandos "wrangler d1 ..." saberem qual é o banco.
+# A ligação do banco ao site publicado é feita no painel: Settings > Bindings > D1, nome "DB".
+name = "ecodc"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "datacenters"
+database_id = "06396846-2879-4849-9dcf-6a48e32cabad"

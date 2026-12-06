@@ -30,7 +30,7 @@
   <div class="wrap">
     <p class="crumb">Portal de Transparência - Data centers no Brasil</p>
     <h1>Iniciativa</h1>
-    <p class="lead">Data centers guardam e processam boa parte dos serviços digitais usados no país, e boa parte deles fica no estado de São Paulo. Poucas empresas publicam quanta energia e quanta água essas instalações consomem. Este portal junta os números que já estão publicados, calcula estimativas por empresa e por região e mostra a fonte de cada valor.</p>
+    <p class="lead">Data centers armazenam e processam os dados por trás de quase todo serviço digital, e a chegada da inteligência artificial acelerou a construção de novas instalações. O Brasil já concentra quase metade da capacidade em operação na América Latina, mas não existe registro público obrigatório desses prédios, e quase nenhuma empresa divulga, por unidade, quanta energia e quanta água eles consomem. Este portal reúne o que já está publicado sobre cada data center, estima as emissões de CO₂ por região e mostra a fonte de cada valor e o que ainda falta.</p>
 
     <div class="cards">
       <a class="card" href="#dados">
@@ -40,34 +40,58 @@
         </div>
         <div class="art" aria-hidden="true">
           <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice">
-            <filter id="grain" x="0" y="0" width="100%" height="100%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7"/>
-              <feColorMatrix type="matrix" values="0 0 0 0 0.93  0 0 0 0 0.58  0 0 0 0 0.16  0 0 0 -3.2 2.1"/>
-            </filter>
+            <!-- Ranking em barras (PUE/WUE por empresa) -->
             <rect width="200" height="160" fill="#F8D7A4"/>
-            <rect width="200" height="160" filter="url(#grain)"/>
+            <rect x="24" y="22" width="152" height="150" rx="10" fill="#fff"/>
+            <rect x="38" y="36" width="58" height="7" rx="3.5" fill="#1E4466"/>
+            <rect x="38" y="48" width="36" height="5" rx="2.5" fill="#B9CFE3"/>
+            <g font-family="Public Sans, sans-serif" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">
+              <circle cx="44" cy="74" r="7" fill="#1E4466"/><text x="44" y="77">1</text>
+              <circle cx="44" cy="96" r="7" fill="#4F7FAD"/><text x="44" y="99">2</text>
+              <circle cx="44" cy="118" r="7" fill="#86ABCD"/><text x="44" y="121">3</text>
+              <circle cx="44" cy="140" r="7" fill="#B9CFE3"/><text x="44" y="143">4</text>
+            </g>
+            <rect x="58" y="69" width="104" height="10" rx="5" fill="#1E4466"/>
+            <rect x="58" y="91" width="84" height="10" rx="5" fill="#4F7FAD"/>
+            <rect x="58" y="113" width="62" height="10" rx="5" fill="#86ABCD"/>
+            <rect x="58" y="135" width="42" height="10" rx="5" fill="#B9CFE3"/>
+            <circle cx="160" cy="44" r="10" fill="#F0A646"/>
+            <path d="M155 44 l3.5 3.5 l6.5 -7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
       </a>
       <a class="card" href="#informativo">
         <div class="text">
           <h2>Informativo</h2>
-          <p>O que é um data center, o custo ambiental da IA e as leis sobre o tema</p>
+          <p>O que é um data center, seus impactos socioambientais e as leis sobre o tema</p>
         </div>
         <div class="art" aria-hidden="true">
           <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice">
-            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+            <!-- Rack de servidores + água + energia -->
             <rect width="200" height="160" fill="#7CC6EE"/>
-            <g fill="#C49A2C">
-              <circle cx="22" cy="38" r="20" filter="url(#soft)"/>
-              <circle cx="82" cy="18" r="17"/>
-              <circle cx="150" cy="34" r="19"/>
-              <circle cx="58" cy="92" r="21"/>
-              <circle cx="128" cy="98" r="18" filter="url(#soft)"/>
-              <circle cx="190" cy="112" r="20"/>
-              <circle cx="20" cy="150" r="18"/>
-              <circle cx="96" cy="160" r="19" filter="url(#soft)"/>
+            <rect x="40" y="30" width="78" height="140" rx="8" fill="#1E4466"/>
+            <g>
+              <rect x="50" y="42" width="58" height="18" rx="3" fill="#163450"/>
+              <rect x="50" y="66" width="58" height="18" rx="3" fill="#163450"/>
+              <rect x="50" y="90" width="58" height="18" rx="3" fill="#163450"/>
+              <rect x="50" y="114" width="58" height="18" rx="3" fill="#163450"/>
+              <rect x="50" y="138" width="58" height="18" rx="3" fill="#163450"/>
             </g>
+            <g fill="#F0A646">
+              <circle cx="58" cy="51" r="2.5"/><circle cx="58" cy="99" r="2.5"/><circle cx="58" cy="147" r="2.5"/>
+            </g>
+            <g fill="#7CC6EE">
+              <circle cx="58" cy="75" r="2.5"/><circle cx="58" cy="123" r="2.5"/>
+            </g>
+            <g fill="#4F7FAD">
+              <rect x="68" y="49.5" width="32" height="3" rx="1.5"/><rect x="68" y="73.5" width="24" height="3" rx="1.5"/>
+              <rect x="68" y="97.5" width="32" height="3" rx="1.5"/><rect x="68" y="121.5" width="20" height="3" rx="1.5"/>
+              <rect x="68" y="145.5" width="28" height="3" rx="1.5"/>
+            </g>
+            <path d="M156 28 C156 28 138 50 138 63 a18 18 0 0 0 36 0 C174 50 156 28 156 28Z" fill="#fff"/>
+            <path d="M147 64 a9 9 0 0 0 7 9" fill="none" stroke="#7CC6EE" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="156" cy="118" r="22" fill="#fff"/>
+            <polygon points="160,102 146,121 155,121 151,134 166,114 157,114" fill="#F0A646"/>
           </svg>
         </div>
       </a>
@@ -84,19 +108,24 @@
       <h2>Números de referência</h2>
       <dl>
         <div class="item">
-          <dt>38%</dt>
-          <dd>da capacidade de data centers do país fica no estado de São Paulo
-            <span class="src">JLL, relatório Data Center Brasil 2026, citado pela DCD</span></dd>
+          <dt>348</dt>
+          <dd>data centers mapeados no Brasil, o 9º país do mundo em número de instalações
+            <span class="src">datacenters.com, 2026</span></dd>
         </div>
         <div class="item">
-          <dt>661 MW</dt>
-          <dd>de capacidade em operação no eixo São Paulo-Campinas no 1º semestre de 2026, contra 346 MW no mesmo período de 2025
-            <span class="src">Cushman &amp; Wakefield, citado pela DCD</span></dd>
+          <dt>48%</dt>
+          <dd>da capacidade de data centers em operação na América Latina fica no Brasil, que também concentra 71% da capacidade em construção
+            <span class="src">JLL, 2025</span></dd>
         </div>
         <div class="item">
-          <dt>15/09/2026</dt>
-          <dd>sanção da Lei 15.504, que criou o regime tributário Redata para data centers
-            <span class="src">Agência Gov, 16/09/2026</span></dd>
+          <dt>3 → 30 TWh</dt>
+          <dd>consumo anual de eletricidade de data centers projetado entre 2026 e 2036
+            <span class="src">MME/EPE, Plano Decenal de Expansão de Energia 2036</span></dd>
+        </div>
+        <div class="item">
+          <dt>0,05 L/kWh</dt>
+          <dd>WUE máximo exigido pelo Redata (Lei 15.504/2026), cerca de 12 vezes abaixo da média europeia de 0,58 L/kWh
+            <span class="src">Lei 15.504/2026; Comissão Europeia, 2026</span></dd>
         </div>
       </dl>
     </div>
@@ -205,107 +234,161 @@
   <div class="wrap">
     <div class="article">
       <h1>Informativo</h1>
-      <p class="lead">O que é um data center, como se mede o consumo de energia e de água dele e quais leis tratam do assunto no Brasil e na União Europeia. Cada número traz a fonte ao lado.</p>
+      <p class="lead">O que é um data center, como se mede o consumo de energia, de água e as emissões dele, quais impactos já aparecem no mundo e no Brasil e o que as leis exigem hoje. O conteúdo resume a monografia que deu origem a este portal; cada número traz a fonte ao lado.</p>
 
       <ul class="toc" aria-label="Seções desta página">
         <li><button type="button" data-goto="s-oque">O que é um data center</button></li>
-        <li><button type="button" data-goto="s-medir">PUE e WUE</button></li>
+        <li><button type="button" data-goto="s-medir">PUE, CUE e WUE</button></li>
         <li><button type="button" data-goto="s-brasil">Data centers no Brasil</button></li>
-        <li><button type="button" data-goto="s-ia">O custo ambiental da IA</button></li>
+        <li><button type="button" data-goto="s-impactos">Impactos socioambientais</button></li>
         <li><button type="button" data-goto="s-leis">Regulamentações</button></li>
+        <li><button type="button" data-goto="s-transp">Transparência de dados</button></li>
         <li><button type="button" data-goto="s-fontes">Fontes</button></li>
       </ul>
 
       <section id="s-oque">
         <h2>O que é um data center</h2>
-        <p>Um data center é um prédio cheio de servidores ligados 24 horas por dia, conectados à internet por links de alta capacidade. Quase toda a energia que um servidor consome vira calor, por isso uma parte grande da operação é resfriamento. Alguns prédios usam ar-condicionado de precisão; outros usam torres que evaporam água para tirar o calor.</p>
-        <p>A Agência Internacional de Energia (IEA) diz que um data center tradicional usa entre 10 e 25 MW de potência, e que os de hiperescala voltados a IA podem passar de 100 MW, o consumo anual de cerca de 100 mil residências.</p>
+        <p>Ainda não há consenso sobre a definição. A União Internacional de Telecomunicações (UIT) descreve o data center como uma "instalação utilizada para abrigar sistemas computacionais e componentes associados, como equipamentos de telecomunicações e de armazenamento", segundo o NIC.br (2025). No Brasil, a Medida Provisória nº 1.318/2025 não definiu o data center em si, mas os "serviços de data center": armazenagem, processamento e gestão de dados e aplicações, incluindo computação em nuvem, processamento de alto desempenho e treinamento e inferência de modelos de IA.</p>
+        <p>O relatório "Data centers no Brasil", do NIC.br (2025), identifica os principais tipos:</p>
         <dl>
+          <dt>Enterprise (corporativo)</dt>
+          <dd>De propriedade e operação de uma única organização, para os próprios sistemas de TI. Pode ficar nas dependências da empresa (<i>on-premises</i>) ou fora delas (<i>off-premises</i>).</dd>
           <dt>Colocation</dt>
-          <dd>Uma empresa constrói o prédio e aluga espaço com energia e refrigeração para clientes instalarem os próprios servidores.</dd>
-          <dt>Hiperescala</dt>
-          <dd>Instalações de provedores de nuvem, com dezenas ou centenas de megawatts, usadas para os serviços do próprio provedor.</dd>
-          <dt>Corporativo</dt>
-          <dd>Data center de uma empresa, usado só para os sistemas dela.</dd>
-          <dt>Órgão público</dt>
-          <dd>Data centers de governos, tribunais e empresas estatais.</dd>
+          <dd>Oferece espaço, energia, refrigeração e segurança para vários clientes instalarem os próprios equipamentos. O provedor cuida da infraestrutura física; os clientes controlam servidores e aplicações.</dd>
+          <dt>Hiperescala (<i>hyperscale</i>)</dt>
+          <dd>Instalações de grande porte de empresas como Google, Amazon e Microsoft, projetadas para processar volumes massivos de dados de forma contínua.</dd>
+          <dt>Edge</dt>
+          <dd>Instalações menores e descentralizadas, perto dos usuários finais, que processam dados localmente para reduzir a latência.</dd>
         </dl>
+        <p>No portal, data centers de governos e estatais aparecem como "Órgão público". O mapeamento do Cetic.br|NIC.br contou 89 órgãos públicos como potenciais detentores de data centers.</p>
+        <p>A Agência Internacional de Energia (IEA, 2025) estima que os data centers consumiram cerca de 415 TWh em 2024, aproximadamente 1,5% da eletricidade do mundo, com crescimento médio de 12% ao ano nos últimos cinco anos. A projeção é chegar a cerca de 945 TWh em 2030, o equivalente ao consumo anual do Japão.</p>
       </section>
 
       <section id="s-medir">
-        <h2>Como medir: PUE e WUE</h2>
-        <div class="formula" aria-label="PUE igual a energia total do data center dividida pela energia dos equipamentos de TI">
+        <h2>Como medir: PUE, CUE e WUE</h2>
+        <p>Três métricas técnicas servem de referência para medir a eficiência de um data center (Medeiros, 2026).</p>
+        <div class="formula" aria-label="PUE igual a energia total da instalação dividida pela energia dos equipamentos de TI">
           <span class="name">PUE</span><span>=</span>
-          <span class="frac"><span>energia total do data center</span><span>energia dos equipamentos de TI</span></span>
+          <span class="frac"><span>energia total da instalação</span><span>energia dos equipamentos de TI</span></span>
         </div>
-        <p>Um PUE de 1,5 quer dizer que, para cada 1 kWh usado pelos servidores, outros 0,5 kWh vão para resfriamento, iluminação e perdas elétricas. O mínimo teórico é 1,0.</p>
-        <div class="formula" aria-label="WUE igual a litros de água consumidos no local divididos pela energia dos equipamentos de TI em kWh">
+        <p>O PUE (<i>Power Usage Effectiveness</i>) é a métrica mais adotada na indústria. O valor ideal teórico é 1,0: toda a energia iria para os equipamentos de TI, sem gasto extra com resfriamento, iluminação e perdas.</p>
+        <div class="formula" aria-label="CUE igual a emissões de CO2 divididas pela energia dos equipamentos de TI">
+          <span class="name">CUE</span><span>=</span>
+          <span class="frac"><span>emissões de CO₂ equivalente</span><span>energia dos equipamentos de TI</span></span>
+        </div>
+        <p>O CUE (<i>Carbon Usage Effectiveness</i>) mede as emissões ligadas ao consumo de energia, em kgCO₂eq/kWh. Quanto mais a matriz elétrica local depende de fontes fósseis, maior o CUE.</p>
+        <div class="formula" aria-label="WUE igual ao consumo de água na instalação dividido pela energia dos equipamentos de TI">
           <span class="name">WUE</span><span>=</span>
-          <span class="frac"><span>litros de água consumidos no local</span><span>kWh dos equipamentos de TI</span></span>
+          <span class="frac"><span>consumo de água na instalação</span><span>energia dos equipamentos de TI</span></span>
         </div>
-        <p>Os dois índices costumam andar em sentidos opostos. Um prédio resfriado só com ar pode ter WUE perto de zero e PUE mais alto. Um prédio com torres evaporativas costuma ter PUE menor e gastar mais água.</p>
-        <p>Em maio de 2026, Daria Onitiu, Sandra Wachter e Brent Mittelstadt, do Oxford Internet Institute, apontaram que um operador pode baixar PUE e WUE ampliando a instalação. O índice melhora enquanto o consumo total de energia e de água sobe, e esse aumento não aparece nos dois números.</p>
+        <p>O WUE (<i>Water Usage Effectiveness</i>) mede quantos litros de água a instalação consome por kWh entregue aos equipamentos de TI, principalmente nos sistemas de resfriamento evaporativo.</p>
+        <p>Essas métricas aparecem em relatórios de sustentabilidade e certificações, e Moura <i>et al.</i> (2026) defendem incluí-las no licenciamento ambiental e urbanístico. Só que nenhuma regra global obriga as empresas a divulgá-las por unidade. Quando aparecem, é em relatórios ESG, que são voluntários e feitos para investidores, clientes e opinião pública, o que limita a transparência (McCauley <i>et al.</i>, 2025).</p>
+        <p>As métricas também têm limites. O próprio Plano Decenal de Expansão de Energia (PDE 2036) lembra que o PUE não mede a eficiência dos equipamentos de TI em si; para isso seriam necessários indicadores que relacionem capacidade de processamento e consumo dos servidores.</p>
       </section>
 
       <section id="s-brasil">
         <h2>Data centers no Brasil</h2>
-        <p>Pelo relatório Data Center Brasil 2026 da JLL, o estado de São Paulo concentra 38% da capacidade instalada. No eixo São Paulo-Campinas, a capacidade em operação passou de 346 MW para 661 MW entre o 1º semestre de 2025 e o de 2026, segundo a Cushman &amp; Wakefield.</p>
-        <p>A Associação Brasileira de Data Centers (ABDC) estimava que o país chegaria a cerca de 1 GW de capacidade de TI no fim de 2025. Fora de São Paulo, o Rio de Janeiro e o Ceará atraem projetos pela chegada de cabos submarinos; o InvestNews contou 12 data centers em operação no Ceará, o 4º maior mercado do país.</p>
-        <p>Renan Lima Alves, presidente da ABDC, disse à Folha de Pernambuco que o licenciamento de um data center no Brasil leva cerca de 14 meses, quando o ideal seriam 3.</p>
+        <p>O mapa datacenters.com reúne 13.135 data centers no mundo. O Brasil aparece em 9º lugar, com 348 instalações, atrás de Estados Unidos (4.124), China (667), Reino Unido, Canadá, Alemanha, França, Japão e Índia.</p>
+        <p>Na América Latina, a capacidade de colocation passou de 384 MW em 2019 para 1.105 MW em 2025, crescimento anual composto de 16%. O Brasil concentra cerca de 48% da capacidade em operação na região e 71% da capacidade em construção (JLL, 2025). O Plano Brasileiro de Inteligência Artificial (PBIA) diz que o país "se estabelecerá como um polo global de data centers" e cita a matriz elétrica predominantemente renovável como vantagem.</p>
+        <p>A distribuição é desigual: cerca de 68% das instalações ficam no Sudeste, principalmente em São Paulo e no Rio de Janeiro, perto dos polos financeiros e dos cabos submarinos (Anatel, 2025). O Nordeste reúne cabos internacionais de fibra óptica e muita geração renovável, e pode receber quase 30% dos novos investimentos em data centers de grande porte; Sudeste e Centro-Oeste devem ficar com mais de 65%, e o Sul com 5% (MME, PDE 2036).</p>
+        <p>O setor privado defende os incentivos. Um manifesto de mais de quinze entidades, entre elas ABDC, Brasscom, CNI, Abranet e AbraCloud, aponta potencial de US$ 92 bilhões em investimentos até 2031 e afirma que implantar um data center de 100 MW no Brasil custa, em média, 34% mais que nos Estados Unidos, sobretudo por causa dos tributos sobre equipamentos (Brasscom <i>et al.</i>, 2026).</p>
+        <p>O consumo deve crescer rápido. Pelo PDE 2036, a eletricidade usada por data centers passa de 3 TWh em 2026 para 30 TWh em 2036, à frente até da eletromobilidade. Segundo dados do Operador Nacional do Sistema Elétrico (ONS) levantados pelo Energy Summit, a carga prevista na Rede Básica pode ir de 315 MW médios em 2026 para 5.653 MW médios em 2030, e a participação do setor no consumo nacional de 1,7% para 3,6% (DCD, 2026). Os pedidos de conexão de data centers à rede somavam 26,2 GW no fim de 2025, mais de um quarto de toda a demanda elétrica do país.</p>
       </section>
 
-      <section id="s-ia">
-        <h2>O custo ambiental da IA</h2>
+      <section id="s-impactos">
+        <h2>Impactos socioambientais</h2>
         <h3>Energia</h3>
-        <p>O relatório Energy and AI da IEA, de abril de 2025, estima que os data centers consumiram 415 TWh em 2024, cerca de 1,5% da eletricidade do mundo. A projeção para 2030 é de 945 TWh, pouco mais que o consumo atual do Japão inteiro. A IEA aponta a IA como o principal motor desse aumento: o consumo de data centers otimizados para IA deve mais que quadruplicar até 2030.</p>
+        <p>Na Irlanda, os data centers chegaram a 23% da eletricidade consumida no país em 2025, segundo o Central Statistics Office (CSO); a IEA projetava 32% em 2026, contra 17% em 2022. O regulador irlandês (CRU) passou a impor regras para conectar novos data centers à rede, principalmente em Dublin. Na França, 352 data centers consumiram 23,71 TWh em 2024, e um estudo da agência ADEME projeta que, sem políticas de transição, esse consumo pode chegar a 105,25 TWh por ano em 2035.</p>
+        <p>Nos Estados Unidos, a Bloomberg analisou mais de 25 mil nós da rede elétrica: perto de grandes concentrações de data centers, o preço da eletricidade no atacado chegou a ser até 267% maior que cinco anos antes, e mais de 70% dos pontos com alta ficam a até 80 km de atividade significativa de data centers. O custo para as contas residenciais subiu mais de US$ 9,3 bilhões em um ano.</p>
         <h3>Água</h3>
-        <p>Pengfei Li, Jianyi Yang, Mohammad Islam e Shaolei Ren (UC Riverside e UT Arlington), em artigo aceito na revista Communications of the ACM, estimam que a demanda global por IA pode retirar de 4,2 a 6,6 bilhões de m³ de água em 2027, mais que a retirada anual de quatro a seis Dinamarcas. Segundo dados citados pelos autores, os data centers próprios de uma única empresa de tecnologia evaporaram mais de 23 bilhões de litros de água doce em 2023, quase 80% dela potável.</p>
-        <h3>Lixo eletrônico</h3>
-        <p>O Global E-waste Monitor 2024, da União Internacional de Telecomunicações (UIT) e do UNITAR, registrou 62 milhões de toneladas de lixo eletrônico em 2022, das quais 22,3% foram coletadas e recicladas de forma documentada. A projeção é de 82 milhões de toneladas em 2030. O número inclui todo tipo de eletrônico, e servidores trocados a cada poucos anos entram nessa conta.</p>
+        <p>Os sistemas de refrigeração exigem retiradas de pico que muitas comunidades nos EUA não conseguem suprir nos períodos mais quentes (Han <i>et al.</i>, 2026). Quando o Conselho de Desenvolvimento Hídrico do Texas pediu a 341 data centers que informassem seu consumo de água em 2025, cerca de 80% ainda não tinham respondido uma semana antes do prazo (Bloomberg Law, 2025). Em São Paulo, Liang (2026) estimou a pegada hídrica dos data centers de IA da região metropolitana em cerca de 16,1 milhões de m³ por ano, mas a partir de valores de PUE e WUE assumidos, porque não há dados medidos por unidade.</p>
+        <h3>Lixo eletrônico e ruído</h3>
+        <p>Segundo a Basel Action Network (2026), a corrida por data centers de IA pode triplicar a produção mundial de lixo eletrônico tóxico nos próximos 25 anos, somando de 395 a 617 megatoneladas. Comunidades nos EUA também reclamam do ruído contínuo de refrigeração e geradores, que afeta mais idosos, crianças e pessoas com doenças crônicas (EESI, 2025).</p>
+        <h3>Reação de governos e comunidades</h3>
+        <p>Pelo menos 11 estados norte-americanos apresentaram projetos de moratória em 2026; Nova York foi o primeiro a aprovar, com um ano de suspensão para data centers de 50 MW ou mais (NCSL, 2026). Amsterdã proíbe novos data centers desde 2019, com restrição prevista até pelo menos 2030 (Euronext, 2026).</p>
+        <p>No Brasil, o data center da ByteDance (dona do TikTok) no Complexo do Pecém, no Ceará, levou o Conselho Nacional de Direitos Humanos a uma missão na região. Comunidades do povo Anacé relataram ausência de consulta prévia, livre e informada, fragilidades no licenciamento e risco de pressão sobre água e energia (Brasil de Fato, 2026). Em Atibaia (SP), um projeto de R$ 3 bilhões previsto para 2029 motivou o movimento Fora Data Center, que reuniu mais de 4 mil assinaturas pedindo a proibição de data centers de hiperescala no município (Estadão, 2026). Em Eldorado do Sul (RS), Moura <i>et al.</i> (2026) apontam que os megacomplexos planejados avançam em meio a lacunas regulatórias.</p>
       </section>
 
       <section id="s-leis">
         <h2>Regulamentações</h2>
 
         <div class="law">
+          <h3>União Europeia: Diretiva (UE) 2023/1791</h3>
+          <p>Desde 2024, data centers com potência de TI a partir de 500 kW precisam enviar dados de energia e água a uma base da Comissão Europeia (artigo 12 da diretiva de eficiência energética). No primeiro ciclo, 770 data centers reportaram, cerca de 36% do esperado. O PUE médio ponderado foi 1,36 e o WUE médio, 0,58 L/kWh (Comissão Europeia, 2026). Em setembro de 2026, a Comissão adotou um sistema comum de classificação de sustentabilidade, com os primeiros rótulos previstos para agosto de 2027. A adesão ainda é parcial e a plataforma pública mostra os dados de forma agregada, mas o bloco já tem um reporte obrigatório que o Brasil não tem.</p>
+        </div>
+
+        <div class="law">
           <h3>Brasil: Redata (Lei 15.504/2026)</h3>
-          <p>Sancionada em 15 de setembro de 2026, a lei criou o Regime Especial de Tributação para Serviços de Datacenter. O texto veio do PL 278/2026, do deputado José Guimarães (PT-CE), aprovado pelo Senado em 1º de setembro com relatoria do senador Cid Gomes (PSB-CE).</p>
-          <p>O regime suspende Imposto de Importação, PIS/Cofins e IPI na compra de equipamentos para data centers habilitados. Em troca, segundo o Teletime, a empresa precisa usar energia renovável ou de baixa emissão e destinar ao mercado interno pelo menos 10% da sua atividade de processamento de dados. Os benefícios valem por cinco anos, mas a suspensão de PIS/Cofins e IPI só vai até 31 de dezembro de 2026 por causa da reforma tributária, como apontou o Convergência Digital. Os critérios de habilitação ainda dependem de regulamentação.</p>
-          <p>O governo apresenta o Redata como medida de soberania digital. O Tecnoblog informou que cerca de 60% das cargas de trabalho digitais do país rodam em serviços no exterior; dados processados em data centers no Brasil ficam sujeitos à lei brasileira.</p>
+          <p>Depois que a MP nº 1.318/2025 perdeu a vigência, o Regime Especial de Tributação para Serviços de Datacenter foi instituído pela Lei 15.504, sancionada em 15 de setembro de 2026. O regime suspende PIS/Pasep, Cofins, IPI e Imposto de Importação na compra de equipamentos de TI; a suspensão vira alíquota zero quando os compromissos são cumpridos. Os benefícios de PIS/Pasep, Cofins e IPI só valem até 31 de dezembro de 2026.</p>
+          <p>A adesão é voluntária e exige, em troca:</p>
+          <ul>
+            <li>oferecer ao mercado interno 10% da capacidade de processamento, armazenagem e tratamento de dados;</li>
+            <li>investir em pesquisa, desenvolvimento e inovação 2% do valor dos produtos adquiridos com benefício;</li>
+            <li>atender toda a demanda elétrica com fontes renováveis ou de baixa emissão;</li>
+            <li>manter WUE igual ou inferior a 0,05 L/kWh, aferido todo ano;</li>
+            <li>cumprir critérios de sustentabilidade e publicar um relatório de sustentabilidade.</li>
+          </ul>
+          <p>No Norte, Nordeste e Centro-Oeste, os percentuais de mercado interno e de pesquisa caem 20%. O limite de WUE é cerca de 12 vezes mais rígido que a média europeia, mas os critérios de sustentabilidade e o conteúdo do relatório ainda dependem de regulamentação. A troca de "renováveis e limpas" por "baixa emissão" abriu espaço para o gás natural e dividiu os ministérios da Fazenda e de Minas e Energia (CNN Brasil, 2026).</p>
         </div>
 
         <div class="law">
-          <h3>Brasil: Marco Legal da IA (PL 2338/2023)</h3>
-          <p>Apresentado pelo senador Rodrigo Pacheco (PSD-MG), o projeto foi aprovado pelo Senado em dezembro de 2024 e enviado à Câmara em março de 2025, onde está numa comissão especial. O texto prevê classificação de sistemas de IA por risco e direitos para quem é afetado por eles. Em 3 de agosto de 2026, a Agência Brasil informou que o projeto ainda não tinha data para votação na Câmara.</p>
+          <h3>Brasil: PL 3018/2024</h3>
+          <p>De autoria do senador Styvenson Valentim, o projeto propõe um marco regulatório para data centers de IA. Ele obriga os operadores a usar energia renovável, fazer auditorias energéticas periódicas, divulgar relatórios anuais de consumo de energia, adotar planos de gestão ambiental com metas de redução de emissões e passar por auditorias de órgãos independentes, com sanções que vão de advertência a multa e suspensão das atividades. No texto inicial, o consumo de água não é tratado.</p>
         </div>
+      </section>
 
-        <div class="law">
-          <h3>União Europeia: Diretiva de Eficiência Energética (UE) 2023/1791</h3>
-          <p>A diretiva obriga data centers com demanda de TI a partir de 500 kW a informar todo ano indicadores de desempenho, entre eles PUE e WUE, a uma base de dados europeia. Em 21 de setembro de 2026, a Comissão Europeia enviou ao Parlamento e ao Conselho o relatório COM(2026) 500, com a avaliação da eficiência energética dos data centers da UE.</p>
-        </div>
+      <section id="s-transp">
+        <h2>Transparência de dados</h2>
+        <p>Nem a contagem de data centers no Brasil é consenso, porque não existe registro obrigatório em órgãos públicos:</p>
+        <dl>
+          <dt>Cetic.br|NIC.br (Brandão; Lins, 2025)</dt>
+          <dd>Cruzou PeeringDB, Data Center Map, Uptime Institute e TIA por nome, CNPJ e CEP: 465 instalações potencialmente privadas e 89 órgãos públicos, 554 no total. Não mede consumo de energia nem de água.</dd>
+          <dt>Instituto Lovelace (2026)</dt>
+          <dd>Mapeia 352 data centers em operação. Por depender de fontes voluntárias, o número funciona como um "piso". É o único mapa analisado que traz campos de PUE e WUE.</dd>
+          <dt>Maravalley e Startups</dt>
+          <dd>Identificaram 169 data centers, 132 em operação, cruzando Uptime Institute, sites das empresas, bases do setor, imprensa e documentos de MME, ONS e Aneel.</dd>
+        </dl>
+        <p>A Anatel prevê, no White Paper de 2025, um dashboard público para catalogar data centers de telecomunicações, e o projeto ECOS (ABDI e CPqD) trata do desenvolvimento sustentável do setor; nenhum dos dois cita PUE ou WUE.</p>
+        <p>Fora do Estado, entidades e pesquisadores cobram dados por unidade. O LAPIN (2025) mostra que os indicadores das empresas raramente são separados por país ou instalação. O IDEC, no estudo "Não somos quintal de data centers" (2025), aponta a falta de um instrumento jurídico específico e de reporte obrigatório. O professor Mauro Oliveira (IFCE), a partir do caso do Pecém, defende métricas com unidade, periodicidade e auditoria; sem isso, diz, o data center pode virar um "entulho no terreno" (Iracema Digital, 2025). Nenhum deles é contra os data centers: a cobrança é por transparência para poder avaliá-los.</p>
       </section>
 
       <section id="s-fontes">
         <h2>Fontes</h2>
         <ul class="sources">
-          <li>DCD. <a href="https://www.datacenterdynamics.com/br/not%C3%ADcias/o-que-define-onde-os-megaprojetos-de-data-centers-ser%C3%A3o-constru%C3%ADdos-no-brasil/">O que define onde os megaprojetos de data centers serão construídos no Brasil</a> (dados da JLL).</li>
-          <li>DCD. <a href="https://www.datacenterdynamics.com/br/not%C3%ADcias/cushman-wakefield-indica-que-capacidade-de-data-centers-cresce-91-em-um-ano-em-s%C3%A3o-paulo/">Cushman &amp; Wakefield indica que capacidade de data centers cresce 91% em um ano em São Paulo</a>.</li>
-          <li>DCD. <a href="https://www.datacenterdynamics.com/br/not%C3%ADcias/brasil-consolida-sua-posi%C3%A7%C3%A3o-como-hub-digital/">Brasil consolida sua posição como hub digital</a> (estimativa da ABDC).</li>
-          <li>InvestNews. <a href="https://investnews.com.br/negocios/perto-dos-usuarios-e-do-fundo-do-mar-como-a-geografia-determina-a-corrida-dos-data-centers-no-brasil/">Perto dos usuários e do fundo do mar</a>.</li>
-          <li>Folha de Pernambuco. <a href="https://www.folhape.com.br/economia/mercado-de-data-center-vive-boom-com-uso-da-ia/422300/">Mercado de data center vive boom com uso da IA</a>.</li>
-          <li>IEA. <a href="https://www.iea.org/reports/energy-and-ai/executive-summary">Energy and AI, Executive summary</a>, abril de 2025.</li>
-          <li>Li, Yang, Islam e Ren. <a href="https://arxiv.org/abs/2304.03271">Making AI Less "Thirsty"</a>, Communications of the ACM.</li>
-          <li>UIT e UNITAR. <a href="https://www.itu.int/en/ITU-D/Environment/Pages/Publications/The-Global-E-Waste-Monitor-2024.aspx">The Global E-waste Monitor 2024</a>.</li>
-          <li>Onitiu, Wachter e Mittelstadt. <a href="https://www.oii.ox.ac.uk/the-efficiency-paradox-in-eu-data-centre-policy/">The efficiency paradox in EU data centre policy</a>, Oxford Internet Institute, 8/05/2026.</li>
-          <li>Agência Gov. <a href="https://agenciagov.ebc.com.br/noticias/202609/regime-especial-de-tributacao-para-servicos-de-datacenter-e-sancionado">Sancionado o Regime Especial de Tributação para Serviços de Datacenter</a>, 16/09/2026.</li>
-          <li>Startups. <a href="https://startups.com.br/negocios/lula-sanciona-redata-e-cria-regime-fiscal-para-data-centers-no-brasil/">Lula sanciona Redata e cria regime fiscal para data centers no Brasil</a>.</li>
-          <li>Teletime. <a href="https://teletime.com.br/15/09/2026/governo-sanciona-redata-data-centers/">Governo sanciona Redata</a>, 15/09/2026.</li>
-          <li>Convergência Digital. <a href="https://convergenciadigital.com.br/governo/redata-virou-lei-15504-mas-tem-de-definir-logo-as-desoneracoes-do-ipi-pis-pasep-e-cofins/">Redata virou Lei 15504</a>.</li>
-          <li>Tecnoblog. <a href="https://tecnoblog.net/noticias/redata-e-sancionado-pelo-governo-para-trazer-data-centers-ao-brasil">Redata é sancionado pelo governo</a>.</li>
-          <li>Congresso Nacional. <a href="https://www.congressonacional.leg.br/materias/materias-bicamerais/-/ver/pl-2338-2023">Tramitação do PL 2338/2023</a>.</li>
-          <li>Agência Brasil. <a href="https://agenciabrasil.ebc.com.br/es/node/1698507">No Congresso, especialistas discutem embate entre jornalismo e IA</a>, 03/08/2026.</li>
+          <li>IEA. <a href="https://www.iea.org/reports/energy-and-ai/executive-summary">Energy and AI</a>, 2025.</li>
+          <li>NIC.br. <a href="https://cetic.br/media/docs/publicacoes/6/pt-br/20251209175312/psi-a17-n4-data_centers_no_brasil.pdf">Data centers no Brasil</a>, Panorama Setorial da Internet, 2025.</li>
+          <li>Brasil. <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/mpv/mpv1318.htm">Medida Provisória nº 1.318/2025</a>.</li>
+          <li>Medeiros. <a href="https://repositorio.pucrs.br/dspace/handle/10923/28856">Repositório PUCRS</a>, 2026.</li>
+          <li>McCauley <i>et al.</i> <a href="https://uwm.edu/freshwater/cwp-american-bar-association-esg-reporting/">ESG reporting</a>, 2025.</li>
+          <li>Moura <i>et al.</i> <a href="https://ojs.revistadcs.com/index.php/revista/article/view/4601">Infraestruturas digitais, direito à cidade e justiça climática</a>, Revista DCS, 2026.</li>
+          <li>Anatel. <a href="https://www.gov.br/anatel/pt-br/assuntos/noticias/anatel-lanca-white-paper-sobre-o-papel-estrategico-dos-data-centers-no-ecossistema-digital-brasileiro/white-paper.pdf">White paper sobre o papel estratégico dos data centers</a>, 2025.</li>
+          <li>JLL. <a href="https://www.jll.com/en-us/insights/latin-america-data-centers-report-year-end-2025-pt">Latin America Data Centers Report, Year-end 2025</a>.</li>
+          <li>MCTI. <a href="https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/transformacaodigital/plano-brasileiro-de-inteligencia-artificial">Plano Brasileiro de Inteligência Artificial</a>, 2025.</li>
+          <li>MME/EPE. <a href="https://www.gov.br/mme/pt-br/assuntos/secretarias/sntep/publicacoes/plano-decenal-de-expansao-de-energia/pde-2036/consulta-publica/pde-2036_relatorio-sintese_rev3_2026-10-08-1.pdf/view">PDE 2036, relatório síntese</a>, 2026.</li>
+          <li>Brasscom <i>et al.</i> <a href="https://brasscom.org.br/wp-content/uploads/2026/03/Manifesto-pelo-REDATA-e-por-Condicoes-Tributarias-Competitivas-para-Data-Centers.pdf">Manifesto pelo Redata</a>, 2026.</li>
+          <li>DCD. <a href="https://www.datacenterdynamics.com/br/not%C3%ADcias/proje%C3%A7%C3%A3o-de-carga-de-data-centers-na-rede-b%C3%A1sica-sobe-635-e-pode-chegar-a-5653-mw-m%C3%A9dios-em-2030/">Projeção de carga de data centers na Rede Básica</a>, 2026.</li>
+          <li>Business Post. <a href="https://www.businesspost.ie/news/data-centres-to-consume-a-third-of-irelands-electricity-by-2026/">Data centres to consume a third of Ireland's electricity by 2026</a> (dados da IEA).</li>
+          <li>Cyber Security Brasil. <a href="https://www.cybersecbrazil.com.br/post/data-centers-j%C3%A1-usam-quase-um-quarto-da-eletricidade-da-irlanda">Data centers já usam quase um quarto da eletricidade da Irlanda</a>.</li>
+          <li>The Conversation, 2026 (estudo da ADEME sobre data centers na França).</li>
+          <li>Bloomberg. <a href="https://www.bloomberg.com/graphics/2025-ai-data-centers-electricity-prices/">AI data centers and electricity prices</a>, 2025.</li>
+          <li>Han <i>et al.</i> <a href="https://arxiv.org/html/2603.02705">arXiv 2603.02705</a>, 2026.</li>
+          <li>Bloomberg Law. <a href="https://news.bloomberglaw.com/environment-and-energy/data-center-boom-tests-long-term-water-planning-in-parched-areas">Data center boom tests long-term water planning</a>, 2025.</li>
+          <li>Liang. The cloud's thirst: quantifying AI's water footprint in São Paulo. <i>Cambridge Prisms: Water</i>, 2026. DOI: 10.1017/wat.2026.10020.</li>
+          <li>Basel Action Network. <a href="https://resource-recycling.com/e-scrap-news-magazine/2026/11/19/the-ai-tsunami/">The AI tsunami</a>, 2026.</li>
+          <li>EESI. <a href="https://www.eesi.org/articles/view/communities-are-raising-noise-pollution-concernsabout-data-centers">Communities are raising noise pollution concerns about data centers</a>, 2025.</li>
+          <li>NCSL. <a href="https://ncsl.org/state-legislatures-news/details/why-states-are-considering-temporary-bans-on-new-data-centers">Why states are considering temporary bans on new data centers</a>, 2026.</li>
+          <li>Euronext. <a href="https://live.euronext.com/en/financial-news/factbox-authorities-tighten-restrictions-data-centres-amid-ai-boom">Authorities tighten restrictions on data centres</a>, 2026.</li>
+          <li>Brasil de Fato. <a href="https://www.brasildefato.com.br/2026/07/10/missao-do-conselho-nacional-dos-direitos-humanos-investiga-impactos-socioambientais-e-territoriais-da-instalacao-de-data-centers-no-ceara/">Missão do CNDH investiga impactos de data centers no Ceará</a>, 10/07/2026.</li>
+          <li>Estadão. <a href="https://www.estadao.com.br/sao-paulo/moradores-do-interior-de-sp-tentam-barrar-a-chegada-de-datacenter-de-r-3-bi-ninguem-esta-feliz/">Moradores do interior de SP tentam barrar data center de R$ 3 bi</a>, 2026.</li>
           <li>Comissão Europeia. <a href="https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en">Energy performance of data centres</a>.</li>
-          <li>Conselho da UE. <a href="https://data.consilium.europa.eu/doc/document/ST-13443-2026-INIT/pt/pdf">COM(2026) 500, relatório sobre a eficiência energética dos centros de dados na UE</a>, 21/09/2026.</li>
+          <li>Brasil. <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15504.htm">Lei nº 15.504, de 15 de setembro de 2026</a>.</li>
+          <li>CNN Brasil. <a href="https://www.cnnbrasil.com.br/infra/setor-de-gas-natural-teme-exclusao-do-redata-e-se-mobiliza-por-decreto/">Setor de gás natural teme exclusão do Redata</a>, 2026.</li>
+          <li>Senado Federal. <a href="https://www25.senado.leg.br/web/atividade/materias/-/materia/164831">PL 3018/2024</a>.</li>
+          <li>Instituto Lovelace. Mapa de Data Centers no Brasil, 2026. institutolovelace.org.</li>
+          <li>LAPIN. <a href="https://lapin.org.br/2025/08/11/confira-o-relatorio-inteligencia-artificial-e-data-centers-a-expansao-corporativa-em-tensao-com-a-justica-socioambiental/">Inteligência artificial e data centers</a>, 2025.</li>
+          <li>IDEC. <a href="https://idec.org.br/pdf/idec_estudo-nao-somos-quintal-de-data-centers.pdf">Não somos quintal de data centers</a>, 2025.</li>
+          <li>Iracema Digital. <a href="https://blogdoeliomar.com/wp-content/uploads/2026/01/2025-dez27-Datacenters-Estrategias-Negociacao-Datacenters.pdf">Datacenters de IA no Ceará</a>, 2025.</li>
+          <li>Oliveira. <a href="https://diariodonordeste.verdesmares.com.br/opiniao/colunistas/egidio-serpa/a-agua-invisivel-dos-data-centers-a-nuvem-pousa-no-semiarido-1.3724503">A água invisível dos data centers</a>, Diário do Nordeste.</li>
         </ul>
         <p class="next">Para ver como esses indicadores aparecem nos dados do portal, abra a página <a href="#dados">Dados</a>.</p>
       </section>
@@ -317,26 +400,29 @@
 <section class="view" data-view="sobre" hidden>
   <div class="wrap">
     <h1>Sobre</h1>
-    <p class="lead">Este portal é o trabalho de conclusão de curso de Catarina Martins Lacerda e Luiza [sobrenome], no curso de Sistemas de Informação da Universidade de São Paulo.</p>
+    <p class="lead">Este portal é o resultado do trabalho de conclusão de curso "Sustentabilidade e conformidade de Data Centers: um site para transparência de métricas ambientais no cenário regulatório emergente", de Catarina Martins Lacerda e Luiza de Jesus Lopes, no Bacharelado em Sistemas de Informação da Escola de Artes, Ciências e Humanidades da USP.</p>
 
     <div class="about-grid">
       <div>
         <h2>O TCC</h2>
-        <p>A pergunta do projeto: quanta energia e quanta água os data centers instalados no Brasil consomem, e quanto disso as empresas tornam público? Durante a coleta, a maior parte dos operadores não publicava PUE nem WUE por instalação. Por isso o portal separa o dado publicado da estimativa calculada pelo grupo.</p>
+        <p>Os dados sobre data centers no Brasil existem, mas estão espalhados por mapeamentos com metodologias diferentes, e quase nenhum traz consumo de energia ou de água por unidade. O portal reúne, em um só lugar, o que já está publicado sobre cada data center (localização, capacidade e, quando existem, PUE e WUE) e indica a fonte de cada valor e o que está faltando. A inspiração veio do mapeamento do Cetic.br|NIC.br, que cruzou CNPJs com bases como PeeringDB e Data Center Map.</p>
         <h3 style="margin-top:28px">Como os dados são montados</h3>
         <ol class="steps">
-          <li>Levantar relatórios de sustentabilidade e páginas das empresas que operam data centers no Brasil.</li>
-          <li>Registrar PUE, WUE e capacidade de cada instalação numa planilha, com o link da fonte.</li>
-          <li>Estimar os valores que faltam a partir do tipo de data center e da região.</li>
-          <li>Publicar os dados neste portal e atualizar quando sair um relatório novo.</li>
+          <li>Extrair do Data Center Map as 247 unidades listadas no Brasil, com nome, endereço completo e situação (em operação, em construção ou não identificada, verificando endereço e CNPJ nesse último caso).</li>
+          <li>Extrair do PeeringDB as instalações localizadas no Brasil, principalmente para identificar as unidades de cada operadora.</li>
+          <li>Cruzar as duas bases para eliminar duplicidades e cruzar com os dados abertos de consumo por CNPJ da Câmara de Comercialização de Energia Elétrica (CCEE), que mostram parte do consumo real de quem está no mercado livre.</li>
+          <li>Procurar PUE e WUE em sites institucionais e relatórios de sustentabilidade e ESG. Das dezenas de instalações identificadas, apenas 4 operadoras tinham essa informação.</li>
+          <li>Estimar as emissões de CO₂ de cada parcela de consumo com a intensidade média de carbono da região, segundo o Electricity Maps: Norte 154 g/kWh, Nordeste 40 g/kWh, Centro-Oeste 97 g/kWh, Sul 90 g/kWh, Sudeste <span class="placeholder">[valor]</span>. O consumo em GWh é convertido para kWh, multiplicado pela intensidade da região e convertido para toneladas de CO₂eq.</li>
         </ol>
+        <p style="margin-top:20px">O portal parte das mesmas fontes públicas e voluntárias dos outros mapeamentos e tem limites de cobertura. O que ele acrescenta não é uma contagem mais completa, e sim um dado por unidade com origem rastreável: cada valor diz se foi declarado pela operadora, obtido de base pública ou estimado, e a ausência de dado também aparece.</p>
       </div>
       <div>
         <dl class="facts">
-          <div><dt>Curso</dt><dd>Sistemas de Informação, USP</dd></div>
-          <div><dt>Orientação</dt><dd class="placeholder">[nome do orientador ou orientadora]</dd></div>
-          <div><dt>Entrega</dt><dd class="placeholder">[mês e ano]</dd></div>
-          <div><dt>Site</dt><dd>Next.js com TypeScript e Tailwind; gráficos em Recharts ou ECharts; PostgreSQL com Drizzle; publicado na Vercel com banco no Neon</dd></div>
+          <div><dt>Curso</dt><dd>Bacharelado em Sistemas de Informação, EACH-USP</dd></div>
+          <div><dt>Orientação</dt><dd>Daniel Cordeiro</dd></div>
+          <div><dt>Entrega</dt><dd>2026</dd></div>
+          <div><dt>Fontes de dados</dt><dd>Data Center Map, PeeringDB, CCEE e Electricity Maps</dd></div>
+          <div><dt>Site</dt><dd>Protótipo no Figma; HTML, CSS e JavaScript</dd></div>
         </dl>
       </div>
     </div>
@@ -344,13 +430,13 @@
     <h2 style="margin-top:64px">Autoras</h2>
     <div class="people">
       <div class="person">
-        <div class="initials" style="background:var(--navy);color:#fff" aria-hidden="true">CL</div>
+        <img class="initials photo" src="img/catarina.jpg" alt="Foto de Catarina Martins Lacerda" width="56" height="56">
         <h3>Catarina Martins Lacerda</h3>
-        <p>Estudante de Sistemas de Informação na USP, com formação técnica em Desenvolvimento de Sistemas pela Etec de Guarulhos. Trabalha como Analista SRE na Vivo, na área de AIOps e Observabilidade. No TCC, cuida do front-end do portal.</p>
+        <p>Sou estudante de Sistemas de Informação na USP e gosto muito de infraestrutura, mas não imaginava o quanto os data centers consomem de água e energia até começar este TCC. Essa descoberta virou a motivação para reunir e mostrar esses dados no Brasil, junto com a Luiza.</p>
       </div>
       <div class="person">
-        <div class="initials" style="background:var(--orange);color:var(--ink)" aria-hidden="true">L</div>
-        <h3>Luiza <span class="placeholder">[sobrenome]</span></h3>
+        <div class="initials" style="background:var(--orange);color:var(--ink)" aria-hidden="true">LL</div>
+        <h3>Luiza de Jesus Lopes</h3>
         <p class="placeholder">[Curso e semestre. Área de interesse. Parte do TCC sob responsabilidade dela.]</p>
       </div>
     </div>

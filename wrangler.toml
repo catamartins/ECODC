@@ -1,9 +1,15 @@
-# Configuração do Wrangler (ferramenta de terminal da Cloudflare).
-# Serve para os comandos "wrangler d1 ..." saberem qual é o banco.
-# A ligação do banco ao site publicado é feita no painel: Settings > Bindings > D1, nome "DB".
+# Configuração do Worker do ECO DC (site + API) na Cloudflare.
+# "name" precisa ser igual ao nome do Worker no painel da Cloudflare.
 name = "ecodc"
+main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
+# Arquivos do site (HTML, CSS, JS, imagens). O que não deve ir para o ar está em .assetsignore.
+[assets]
+directory = "."
+binding = "ASSETS"
+
+# Banco D1. O código acessa como env.DB.
 [[d1_databases]]
 binding = "DB"
 database_name = "datacenters"

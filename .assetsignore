@@ -1,0 +1,11 @@
+# Arquivos do repositório que NÃO devem ser publicados como parte do site
+.git
+.github
+.wrangler
+.gitignore
+.assetsignore
+node_modules
+src
+db
+wrangler.toml
+README.md

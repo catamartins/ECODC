@@ -18,7 +18,7 @@ async function carregar(){
     DCS=dcs.map(d=>({
       id:d.id, nome:d.unidade, empresa:d.operador||'Sem operador', cidade:d.cidade||'', uf:d.uf||'',
       regiao:UF_REGIAO[d.uf]||'', tipo:d.tipo||'nao_identificado', situacao:d.situacao,
-      consumoId:d.consumo_id, consumo:d.energia_gwh, abrangencia:d.abrangencia, co2:d.emissao_tco2,
+      consumoId:d.consumo_id, consumo:d.energia_gwh, abrangencia:d.abrangencia, co2:d.emissao_tco2, status:d.status_energia,
       pue:null, wue:null
     }));
     INDS=inds;
@@ -84,6 +84,29 @@ function porOperadora(rows,metric){
     n:rows.filter(r=>r.empresa===empresa).length})).sort((a,b)=>a.val-b.val);
 }
 
+/* Unidades que têm consumo na planilha original, mas ficaram sem a estimativa de emissão;
+   o banco calcula pelo mesmo método (GWh x fator do submercado). É por isso que a monografia cita 93. */
+const SEM_EMISSAO_NA_PLANILHA=new Set(['Latitude.sh MH1','TIVIT Sao Paulo']);
+const n_=(n,um,varios)=>`${fmtInt(n)} ${n===1?um:varios}`;
+function notaConsumo(rows,comConsumo,medicoes,total){
+  const lig=rows.filter(r=>r.consumoId!=null);
+  const doCampus=lig.filter(r=>/^inclu/i.test(r.status||''));
+  const proprias=lig.filter(r=>!/^inclu/i.test(r.status||''));
+  const zero=proprias.filter(r=>!(r.consumo>0));
+  const comValor=proprias.filter(r=>r.consumo>0);
+  const semEmissao=comValor.filter(r=>SEM_EMISSAO_NA_PLANILHA.has(r.nome));
+  const comEmissao=comValor.length-semEmissao.length;
+  const partes=[`* Considera só as parcelas de consumo registradas na CCEE (mercado livre) em 2025, que são apenas parte do consumo de cada data center.`];
+  if(!comConsumo) return partes[0]+' Nenhuma unidade com esses filtros tem esse dado.';
+  partes.push(`${n_(comEmissao,'unidade tem','unidades têm')} consumo e emissão estimada na própria linha da base.`);
+  if(semEmissao.length) partes.push(`${semEmissao.length===1?'Outra tem':`Outras ${semEmissao.length} têm`} consumo registrado, mas estava${semEmissao.length===1?'':'m'} sem a estimativa de emissão, calculada aqui pelo mesmo método.`);
+  const resto=[];
+  if(doCampus.length) resto.push(`${n_(doCampus.length,'aparece','aparecem')} só como parte do consumo de um campus`);
+  if(zero.length) resto.push(`${fmtInt(zero.length)} com consumo zero`);
+  if(resto.length) partes.push(`Além disso, ${resto.join(' e ')}.`);
+  partes.push(`Como a CCEE às vezes registra vários prédios de um mesmo campus numa única parcela, essas ${fmtInt(comConsumo)} unidades correspondem a ${n_(medicoes,'medição','medições diferentes')} (${fmtInt(total)} GWh), cada uma contada uma vez só. A média divide o consumo de cada campus entre os seus prédios.`);
+  return partes.join(' ');
+}
 function renderKpis(rows){
   const {total,medicoes}=somaMedicoes(rows,'consumo');
   const comConsumo=rows.filter(r=>r.consumoId!=null).length;
@@ -97,7 +120,7 @@ function renderKpis(rows){
     [mw==null?'—':fmt(mw),`WUE médio em L/kWh entre as operadoras que divulgam (${w.length})`]
   ];
   $('#kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
-  $('#kpi-note').textContent=`* Considera só as parcelas de energia registradas na CCEE (mercado livre) em 2025, não o consumo total do data center. Quando a CCEE só tem o consumo de um campus inteiro, o valor é dividido entre as unidades do campus. ${comConsumo} de ${rows.length} unidades têm esse dado (${medicoes} medições, ${fmtInt(total)} GWh no total).`;
+  $('#kpi-note').textContent=notaConsumo(rows,comConsumo,medicoes,total);
   $('#count').textContent=`Mostrando ${rows.length} de ${DCS.length} unidades`;
 }
 
@@ -255,6 +278,23 @@ function renderMini(){
 /* ---------- Informativo: atalhos de seção ---------- */
 const smooth=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.goto).scrollIntoView({behavior:smooth()}));
+/* Citações [n] do Informativo: rolam até a fonte sem mexer no #hash (que troca de página) */
+document.querySelectorAll('.sources li').forEach(li=>li.insertAdjacentHTML('beforeend',' <button type="button" class="voltar">↑ voltar ao texto</button>'));
+let ultimaCitacao=null;
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.cite a');
+  if(c){
+    e.preventDefault(); ultimaCitacao=c;
+    const li=document.getElementById('f'+c.dataset.ref); if(!li)return;
+    document.querySelectorAll('.sources li.alvo').forEach(x=>x.classList.remove('alvo'));
+    li.classList.add('alvo'); li.scrollIntoView({behavior:smooth(),block:'center'});
+    li.querySelector('a')?.focus({preventScroll:true});
+    return;
+  }
+  if(e.target.closest('.voltar')&&ultimaCitacao){
+    ultimaCitacao.scrollIntoView({behavior:smooth(),block:'center'}); ultimaCitacao.focus({preventScroll:true});
+  }
+});
 let pendingScroll=null;
 document.querySelectorAll('[data-goto-after]').forEach(a=>a.addEventListener('click',()=>{
   if(current==='informativo'){document.getElementById(a.dataset.gotoAfter).scrollIntoView({behavior:smooth()});}

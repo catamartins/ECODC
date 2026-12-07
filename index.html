@@ -119,7 +119,7 @@
       <dl>
         <div class="item">
           <dt>348</dt>
-          <dd>data centers mapeados no Brasil, o 9º país do mundo em número de instalações
+          <dd>data centers no Brasil segundo o diretório datacenters.com, que põe o país em 9º no mundo; a base deste portal, montada com outras fontes, tem 331
             <span class="src">datacenters.com, 2026</span></dd>
         </div>
         <div class="item">
@@ -134,7 +134,7 @@
         </div>
         <div class="item">
           <dt>0,05 L/kWh</dt>
-          <dd>teto de WUE exigido pelo Redata (Lei 15.504/2026); a média dos data centers que reportaram na União Europeia foi 0,58 L/kWh
+          <dd>teto de WUE exigido pelo REDATA (Lei 15.504/2026); a média dos data centers que reportaram na União Europeia foi 0,58 L/kWh
             <span class="src">Lei 15.504/2026; Comissão Europeia, 2026</span></dd>
         </div>
       </dl>
@@ -186,6 +186,7 @@
           </div>
         </div>
         <div class="chart" id="ranking"></div>
+        <p class="note" id="rank-note" style="margin:12px 0 0"></p>
       </div>
       <div class="panel">
         <div class="panel-head">
@@ -204,7 +205,7 @@
       <div class="panel-head">
         <div>
           <h2 style="font-size:1.15rem;margin:0">Todos os data centers</h2>
-          <p>Toque no nome de uma coluna para ordenar.</p>
+          <p>Toque no nome de uma coluna para ordenar. Quando a CCEE registra um campus inteiro numa parcela só, o consumo e o CO₂ do campus aparecem repetidos em cada prédio, com a etiqueta "campus de N": não some essas colunas. PUE e WUE são médias divulgadas pela operadora, repetidas em cada unidade dela, e não medidas da unidade.</p>
         </div>
       </div>
       <div class="table-wrap"><table id="dc-table"></table></div>
@@ -272,12 +273,22 @@
           <dd>De propriedade e operação de uma única organização, para os próprios sistemas de TI. Pode ficar nas dependências da empresa (<i>on-premises</i>) ou fora delas (<i>off-premises</i>).</dd>
           <dt>Colocation</dt>
           <dd>Oferece espaço, energia, refrigeração e segurança para vários clientes instalarem os próprios equipamentos. O provedor cuida da infraestrutura física; os clientes controlam servidores e aplicações.</dd>
-          <dt>Hiperescala (<i>hyperscale</i>)</dt>
+          <dt><i>Hyperscale</i> (hiperescala)</dt>
           <dd>Instalações de grande porte de empresas como Google, Amazon e Microsoft, projetadas para processar volumes massivos de dados de forma contínua.</dd>
           <dt>Edge</dt>
           <dd>Instalações menores e descentralizadas, perto dos usuários finais, que processam dados localmente para reduzir a latência.</dd>
         </dl>
-        <p>No portal, data centers de governos e estatais aparecem como "Órgão público". O mapeamento do Cetic.br|NIC.br contou 89 órgãos públicos como potenciais detentores de data centers<sup class="cite"><a href="#informativo" data-ref="2" aria-label="Fonte 2">[2]</a></sup>.</p>
+        <p>No portal, as unidades seguem as categorias da base de dados, que nem sempre coincidem com esses tipos:</p>
+        <ul>
+          <li><b>Colocation, nuvem ou cabo:</b> operadores de colocation, provedores de nuvem (como a AWS) e estações de cabos submarinos;</li>
+          <li><b><i>Hyperscale</i>:</b> grandes complexos, quase todos ainda em obra ou só anunciados. Por isso quase nenhum tem consumo na CCEE;</li>
+          <li><b>Corporativo</b> e <b>Telecom ou empresa:</b> data centers de uso próprio de empresas e de operadoras de telecomunicações;</li>
+          <li><b>Provedor regional:</b> pequenos provedores de internet que mantêm um data center próprio;</li>
+          <li><b>Ponto de troca de tráfego (PIX):</b> prédios em que o PeeringDB registra só o ponto de troca de tráfego, sem identificar o data center em volta;</li>
+          <li><b>Órgão público:</b> data centers de governos e estatais. O mapeamento do Cetic.br|NIC.br contou 89 órgãos públicos como potenciais detentores de data centers<sup class="cite"><a href="#informativo" data-ref="2" aria-label="Fonte 2">[2]</a></sup>;</li>
+          <li><b>Mineração de criptomoeda</b> e <b>Não identificado</b>, quando a fonte não permite classificar.</li>
+        </ul>
+        <p>O tipo <i>edge</i> não aparece como categoria porque as fontes usadas não identificam essas instalações.</p>
         <p>A Agência Internacional de Energia (IEA, 2025)<sup class="cite"><a href="#informativo" data-ref="1" aria-label="Fonte 1">[1]</a></sup> estima que os data centers consumiram cerca de 415 TWh em 2024, aproximadamente 1,5% da eletricidade do mundo, com crescimento médio de 12% ao ano nos últimos cinco anos. A projeção é chegar a cerca de 945 TWh em 2030, o equivalente ao consumo anual do Japão.</p>
       </section>
 
@@ -309,7 +320,7 @@
         <p>Na América Latina, a capacidade de colocation passou de 384 MW em 2019 para 1.105 MW em 2025, crescimento anual composto de cerca de 19%: quase triplicou em seis anos. Projeções da ABI Research indicam 443 MW de capacidade dedicada à IA na região em 2026, podendo chegar a 1,6 GW em 2031 (Cueto, 2026)<sup class="cite"><a href="#informativo" data-ref="40" aria-label="Fonte 40">[40]</a></sup>. O Brasil concentra cerca de 48% da capacidade em operação na região e 71% da capacidade em construção (JLL, 2026)<sup class="cite"><a href="#informativo" data-ref="8" aria-label="Fonte 8">[8]</a></sup>. O Plano Brasileiro de Inteligência Artificial (PBIA 2024-2028)<sup class="cite"><a href="#informativo" data-ref="9" aria-label="Fonte 9">[9]</a></sup> diz que o país "se estabelecerá como um polo global de data centers" e cita a matriz elétrica predominantemente renovável como vantagem.</p>
         <p>Pelo PDE 2036<sup class="cite"><a href="#informativo" data-ref="10" aria-label="Fonte 10">[10]</a></sup>, os data centers são o principal vetor de crescimento do comércio e dos serviços, com expansão média estimada em 13,7% ao ano até 2036. A distribuição é desigual: cerca de 68% das instalações ficam no Sudeste, principalmente em São Paulo e no Rio de Janeiro, perto dos polos financeiros e dos cabos submarinos (Anatel, 2025)<sup class="cite"><a href="#informativo" data-ref="7" aria-label="Fonte 7">[7]</a></sup>. O Nordeste reúne cabos internacionais de fibra óptica e muita geração renovável, e pode receber quase 30% dos novos investimentos em data centers de grande porte; Sudeste e Centro-Oeste devem ficar com mais de 65%, e o Sul com 5% (MME, PDE 2036)<sup class="cite"><a href="#informativo" data-ref="10" aria-label="Fonte 10">[10]</a></sup>.</p>
         <p>O setor privado defende os incentivos. Um manifesto de mais de quinze entidades, entre elas ABDC, Brasscom, CNI, Abranet e AbraCloud, aponta potencial de US$ 92 bilhões em investimentos até 2031 e afirma que implantar um data center de 100 MW no Brasil custa, em média, 34% mais que nos Estados Unidos, sobretudo por causa dos tributos sobre bens de capital de tecnologia, dos quais o ICMS representa cerca de 65% (Brasscom <i>et al.</i>, 2026)<sup class="cite"><a href="#informativo" data-ref="11" aria-label="Fonte 11">[11]</a></sup>.</p>
-        <p>O consumo deve crescer rápido. Segundo levantamento da Brasscom e da ABDC, os data centers responderam por 1,7% do consumo nacional de eletricidade em 2024 (11,3 TWh) e podem chegar a 3,6% (27,3 TWh) em 2029<sup class="cite"><a href="#informativo" data-ref="41" aria-label="Fonte 41">[41]</a></sup>. Na Rede Básica, dados do Operador Nacional do Sistema Elétrico (ONS) levantados pelo Energy Summit indicam que a carga de data centers conectados à transmissão pode ir de 315 MW médios em 2026 para 5.653 MW médios em 2030, quase 18 vezes mais em quatro anos (DCD, 2026)<sup class="cite"><a href="#informativo" data-ref="12" aria-label="Fonte 12">[12]</a></sup>. O PDE 2036<sup class="cite"><a href="#informativo" data-ref="10" aria-label="Fonte 10">[10]</a></sup> projeta que a eletricidade das grandes cargas de data centers passe de 3 TWh em 2026 para 30 TWh em 2036, à frente até da eletromobilidade, e alerta que data centers de hiperescala dedicados a treinar modelos de IA podem mudar o comportamento da curva de carga. Os pedidos de conexão de data centers à Rede Básica somavam 26,2 GW no fim de 2025, mais de um quarto de toda a demanda elétrica do país.</p>
+        <p>O consumo deve crescer rápido. Segundo levantamento da Brasscom e da ABDC, os data centers responderam por 1,7% do consumo nacional de eletricidade em 2024 (11,3 TWh) e podem chegar a 3,6% (27,3 TWh) em 2029<sup class="cite"><a href="#informativo" data-ref="41" aria-label="Fonte 41">[41]</a></sup>. Na Rede Básica, dados do Operador Nacional do Sistema Elétrico (ONS) levantados pelo Energy Summit indicam que a carga de data centers conectados à transmissão pode ir de 315 MW médios em 2026 para 5.653 MW médios em 2030, quase 18 vezes mais em quatro anos (DCD, 2026)<sup class="cite"><a href="#informativo" data-ref="12" aria-label="Fonte 12">[12]</a></sup>. O PDE 2036<sup class="cite"><a href="#informativo" data-ref="10" aria-label="Fonte 10">[10]</a></sup> projeta que a eletricidade das grandes cargas de data centers passe de 3 TWh em 2026 para 30 TWh em 2036, à frente até da eletromobilidade, e alerta que data centers <i>hyperscale</i> dedicados a treinar modelos de IA podem mudar o comportamento da curva de carga. Segundo a EPE, os pedidos de conexão de data centers à Rede Básica somavam 26,2 GW no fim de 2025, mais de um quarto de toda a demanda elétrica do país; o número mede interesse em se conectar, não carga que vai de fato entrar na rede<sup class="cite"><a href="#informativo" data-ref="53" aria-label="Fonte 53">[53]</a></sup>.</p>
       </section>
 
       <section id="s-impactos">
@@ -322,8 +333,8 @@
         <h3>Lixo eletrônico e ruído</h3>
         <p>Segundo a Basel Action Network (Puckett, 2026)<sup class="cite"><a href="#informativo" data-ref="20" aria-label="Fonte 20">[20]</a></sup>, a corrida por data centers de IA pode triplicar a produção mundial de lixo eletrônico tóxico nos próximos 25 anos, somando de 395 a 617 megatoneladas. Comunidades nos EUA também reclamam do ruído contínuo de refrigeração e geradores, que afeta mais idosos, crianças e pessoas com doenças crônicas (EESI, 2026)<sup class="cite"><a href="#informativo" data-ref="21" aria-label="Fonte 21">[21]</a></sup>.</p>
         <h3>Reação de governos e comunidades</h3>
-        <p>Pelo menos 11 estados norte-americanos apresentaram projetos de moratória em 2026; Nova York foi o primeiro a aprovar, com um ano de suspensão para data centers de 50 MW ou mais (NCSL, 2026)<sup class="cite"><a href="#informativo" data-ref="22" aria-label="Fonte 22">[22]</a></sup>. As moratórias têm apoio do movimento "Say No To Data Centers"; a ativista Erin Brockovich mantém um mapa que documenta projetos de IA e de hiperescala nos EUA, junto com denúncias de comunidades<sup class="cite"><a href="#informativo" data-ref="42" aria-label="Fonte 42">[42]</a></sup>. Amsterdã proíbe novos data centers e expansões desde 2019, com restrição prevista até pelo menos 2030, e as instalações de hiperescala ficaram restritas a dois locais no país (Euronext, 2026)<sup class="cite"><a href="#informativo" data-ref="23" aria-label="Fonte 23">[23]</a></sup>.</p>
-        <p>No Brasil, o data center da ByteDance (dona do TikTok) no Complexo do Pecém, no Ceará, levou o Conselho Nacional de Direitos Humanos a uma missão na região. Comunidades do povo Anacé relataram ausência de consulta prévia, livre e informada, fragilidades no licenciamento e risco de pressão sobre água e energia (Brasil de Fato, 2026)<sup class="cite"><a href="#informativo" data-ref="24" aria-label="Fonte 24">[24]</a></sup>. Em Atibaia (SP), um projeto de R$ 3 bilhões previsto para 2029 motivou o movimento Fora Data Center, que reuniu mais de 4 mil assinaturas pedindo a proibição de data centers de hiperescala no município (Estadão, 2026)<sup class="cite"><a href="#informativo" data-ref="25" aria-label="Fonte 25">[25]</a></sup>. Em Eldorado do Sul (RS), Moura <i>et al.</i> (2026)<sup class="cite"><a href="#informativo" data-ref="6" aria-label="Fonte 6">[6]</a></sup> apontam que os megacomplexos planejados avançam em meio a lacunas regulatórias.</p>
+        <p>Pelo menos 11 estados norte-americanos apresentaram projetos de moratória em 2026; Nova York foi o primeiro a aprovar, com um ano de suspensão para data centers de 50 MW ou mais (NCSL, 2026)<sup class="cite"><a href="#informativo" data-ref="22" aria-label="Fonte 22">[22]</a></sup>. As moratórias têm apoio do movimento "Say No To Data Centers"; a ativista Erin Brockovich mantém um mapa que documenta projetos de IA e <i>hyperscale</i> nos EUA, junto com denúncias de comunidades<sup class="cite"><a href="#informativo" data-ref="42" aria-label="Fonte 42">[42]</a></sup>. Amsterdã impôs em 2019 uma moratória de um ano a novos data centers e, em abril de 2025, proibiu novos data centers e expansões no município até pelo menos 2030; desde 2022, uma regra nacional restringe os <i>hyperscale</i> a dois locais nos Países Baixos (Euronext, 2026)<sup class="cite"><a href="#informativo" data-ref="23" aria-label="Fonte 23">[23]</a></sup>.</p>
+        <p>No Brasil, o data center da ByteDance (dona do TikTok) no Complexo do Pecém, no Ceará, levou o Conselho Nacional de Direitos Humanos a uma missão na região. Comunidades do povo Anacé relataram ausência de consulta prévia, livre e informada, fragilidades no licenciamento e risco de pressão sobre água e energia (Brasil de Fato, 2026)<sup class="cite"><a href="#informativo" data-ref="24" aria-label="Fonte 24">[24]</a></sup>. Em Atibaia (SP), um projeto de R$ 3 bilhões previsto para 2029 motivou o movimento Fora Data Center, que reuniu mais de 4 mil assinaturas pedindo a proibição de data centers <i>hyperscale</i> no município (Estadão, 2026)<sup class="cite"><a href="#informativo" data-ref="25" aria-label="Fonte 25">[25]</a></sup>. Em Eldorado do Sul (RS), Moura <i>et al.</i> (2026)<sup class="cite"><a href="#informativo" data-ref="6" aria-label="Fonte 6">[6]</a></sup> apontam que os megacomplexos planejados avançam em meio a lacunas regulatórias.</p>
       </section>
 
       <section id="s-trab">
@@ -357,7 +368,7 @@
         </div>
 
         <div class="law">
-          <h3>Brasil: Redata (Lei 15.504/2026)</h3>
+          <h3>Brasil: REDATA (Lei 15.504/2026)</h3>
           <p>Depois que a MP nº 1.318/2025 perdeu a vigência<sup class="cite"><a href="#informativo" data-ref="3" aria-label="Fonte 3">[3]</a></sup>, o Regime Especial de Tributação para Serviços de Datacenter foi instituído pela Lei 15.504, sancionada em 15 de setembro de 2026<sup class="cite"><a href="#informativo" data-ref="27" aria-label="Fonte 27">[27]</a></sup>. O regime suspende PIS/Pasep, Cofins, IPI e Imposto de Importação na compra de equipamentos de TI; a suspensão vira alíquota zero quando os compromissos são cumpridos. Os benefícios de PIS/Pasep, Cofins e IPI só valem até 31 de dezembro de 2026.</p>
           <p>A adesão é voluntária e exige, em troca:</p>
           <ul>
@@ -378,7 +389,7 @@
 
       <section id="s-transp">
         <h2>Transparência de dados</h2>
-        <p>Mesmo as estimativas mais citadas partem de dados agregados. O estudo da Brasscom, feito com apoio da ABDC, calcula 11,3 TWh em 2024 e 27,3 TWh em 2029, mas usa médias globais de PUE e fatores estimados de água<sup class="cite"><a href="#informativo" data-ref="41" aria-label="Fonte 41">[41]</a></sup>. A Brasscom é uma associação do setor e defende o Redata, o que reforça a necessidade de dados independentes. Os números também não se comparam diretamente aos do PDE 2036, que projeta cerca de 3 TWh em 2026 só para as grandes cargas conectadas à Rede Básica<sup class="cite"><a href="#informativo" data-ref="10" aria-label="Fonte 10">[10]</a></sup>: ainda não há uma medida única do consumo do setor.</p>
+        <p>Mesmo as estimativas mais citadas partem de dados agregados. O estudo da Brasscom, feito com apoio da ABDC, calcula 11,3 TWh em 2024 e 27,3 TWh em 2029, mas usa médias globais de PUE e fatores estimados de água<sup class="cite"><a href="#informativo" data-ref="41" aria-label="Fonte 41">[41]</a></sup>. A Brasscom é uma associação do setor e defende o REDATA, o que reforça a necessidade de dados independentes. Os números também não se comparam diretamente aos do PDE 2036, que projeta cerca de 3 TWh em 2026 só para as grandes cargas conectadas à Rede Básica<sup class="cite"><a href="#informativo" data-ref="10" aria-label="Fonte 10">[10]</a></sup>: ainda não há uma medida única do consumo do setor.</p>
         <p>Nem a contagem de data centers no Brasil é consenso, porque não existe registro obrigatório em órgãos públicos:</p>
         <dl>
           <dt>Cetic.br|NIC.br (Brandão; Lins, 2025)<sup class="cite"><a href="#informativo" data-ref="2" aria-label="Fonte 2">[2]</a></sup></dt>
@@ -407,7 +418,7 @@
           <li id="f8">Picerni. <a href="https://www.jll.com/en-us/insights/latin-america-data-centers-report-year-end-2025-pt">Relatório de Data Centers da América Latina: final de 2025</a>, JLL, 2026.</li>
           <li id="f9">MCTI. <a href="https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/transformacaodigital/plano-brasileiro-de-inteligencia-artificial">Plano Brasileiro de Inteligência Artificial (PBIA) 2024-2028</a>, 2024.</li>
           <li id="f10">MME/EPE. <a href="https://www.gov.br/mme/pt-br/assuntos/secretarias/sntep/publicacoes/plano-decenal-de-expansao-de-energia/pde-2036/consulta-publica/pde-2036_relatorio-sintese_rev3_2026-10-08-1.pdf/view">PDE 2036, relatório síntese</a>, 2026.</li>
-          <li id="f11">Brasscom <i>et al.</i> <a href="https://brasscom.org.br/wp-content/uploads/2026/03/Manifesto-pelo-REDATA-e-por-Condicoes-Tributarias-Competitivas-para-Data-Centers.pdf">Manifesto pelo Redata</a>, 2026.</li>
+          <li id="f11">Brasscom <i>et al.</i> <a href="https://brasscom.org.br/wp-content/uploads/2026/03/Manifesto-pelo-REDATA-e-por-Condicoes-Tributarias-Competitivas-para-Data-Centers.pdf">Manifesto pelo REDATA</a>, 2026.</li>
           <li id="f12">DCD. <a href="https://www.datacenterdynamics.com/br/not%C3%ADcias/proje%C3%A7%C3%A3o-de-carga-de-data-centers-na-rede-b%C3%A1sica-sobe-635-e-pode-chegar-a-5653-mw-m%C3%A9dios-em-2030/">Projeção de carga de data centers na Rede Básica</a>, 2026.</li>
           <li id="f13">Business Post. <a href="https://www.businesspost.ie/news/data-centres-to-consume-a-third-of-irelands-electricity-by-2026/">Data centres to consume a third of Ireland's electricity by 2026</a>, 2024.</li>
           <li id="f14">Cyber Security Brasil. <a href="https://www.cybersecbrazil.com.br/post/data-centers-j%C3%A1-usam-quase-um-quarto-da-eletricidade-da-irlanda">Data centers já usam quase um quarto da eletricidade da Irlanda</a>.</li>
@@ -424,7 +435,7 @@
           <li id="f25">Estadão. <a href="https://www.estadao.com.br/sao-paulo/moradores-do-interior-de-sp-tentam-barrar-a-chegada-de-datacenter-de-r-3-bi-ninguem-esta-feliz/">Moradores do interior de SP tentam barrar data center de R$ 3 bi</a>, 2026.</li>
           <li id="f26">Comissão Europeia. <a href="https://data.consilium.europa.eu/doc/document/ST-13443-2026-INIT/en/pdf">Report on the energy efficiency of data centres in the EU</a>, COM(2026) 500, 2026.</li>
           <li id="f27">Brasil. <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15504.htm">Lei nº 15.504, de 15 de setembro de 2026</a>.</li>
-          <li id="f28">CNN Brasil. <a href="https://www.cnnbrasil.com.br/infra/setor-de-gas-natural-teme-exclusao-do-redata-e-se-mobiliza-por-decreto/">Setor de gás natural teme exclusão do Redata</a>, 2026.</li>
+          <li id="f28">CNN Brasil. <a href="https://www.cnnbrasil.com.br/infra/setor-de-gas-natural-teme-exclusao-do-redata-e-se-mobiliza-por-decreto/">Setor de gás natural teme exclusão do REDATA</a>, 2026.</li>
           <li id="f29">Senado Federal. <a href="https://www25.senado.leg.br/web/atividade/materias/-/materia/164831">PL 3018/2024</a>.</li>
           <li id="f30">Instituto Lovelace. <a href="https://institutolovelace.org/mapa-data-centers/">Mapa de Data Centers no Brasil</a>, 2026.</li>
           <li id="f31">LAPIN. <a href="https://lapin.org.br/2025/08/11/confira-o-relatorio-inteligencia-artificial-e-data-centers-a-expansao-corporativa-em-tensao-com-a-justica-socioambiental/">Inteligência artificial e data centers</a>, 2025.</li>
@@ -449,6 +460,7 @@
           <li id="f50">Prieto <i>et al.</i> <a href="https://doi.org/10.55905/rdelosv18.n75-008">Sustentabilidade energética e ambiental em datacenters de inteligência artificial: estudo de caso Google Data Centers</a>, Revista Delos, 2025.</li>
           <li id="f51">Soares; Yarime; Klemun. <a href="https://doi.org/10.1016/j.envsci.2024.103769">Balancing the trade-off between data center development and its environmental impacts</a>, Environmental Science and Policy, 2024.</li>
           <li id="f52">Zacarias <i>et al.</i> <a href="https://doi.org/10.51891/rease.v12i2.24010">A nuvem pesa: expansão dos data centers para a região amazônica</a>, REASE, 2026.</li>
+          <li id="f53">Cenário Energia. <a href="https://cenarioenergia.com.br/2026/09/03/data-centers-262-gw-conexao-capacidade-rede-eletrica-brasileira/">Data centers colocam 26,2 GW em pedidos de conexão e testam capacidade da rede elétrica brasileira</a>, 2026 (dados da EPE).</li>
         </ol>
         <p class="next">Para ver como esses indicadores aparecem nos dados do portal, abra a página <a href="#dados">Dados</a>.</p>
       </section>
@@ -502,7 +514,7 @@
       <div class="person">
         <img class="initials photo" src="img/luiza.jpg" alt="Foto de Luiza de Jesus Lopes" width="56" height="56">
         <h3>Luiza de Jesus Lopes</h3>
-        <p>Como estudante de Sistemas de Informação, procuro direcionar meus estudos e carreira para resolver desafios complexos do Brasil que tangem os impactos socioambientais contemporâneos. Trabalhar neste projeto é um marco na minha trajetória.</p>
+        <p>Como estudante de Sistemas de Informação, procuro direcionar meus estudos e minha carreira para desafios complexos do Brasil ligados aos impactos socioambientais contemporâneos. Trabalhar neste projeto é um marco na minha trajetória.</p>
         <div class="links">
           <a class="social" href="https://www.linkedin.com/in/luiza-lopes-8b2b0518a" target="_blank" rel="noopener" aria-label="LinkedIn de Luiza de Jesus Lopes"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a>
         </div>

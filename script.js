@@ -1,7 +1,8 @@
 /* ---------- Dados: vêm do banco D1 pela API do Worker (src/worker.js) ---------- */
 const UF_REGIAO={AC:'Norte',AM:'Norte',AP:'Norte',PA:'Norte',RO:'Norte',RR:'Norte',TO:'Norte',AL:'Nordeste',BA:'Nordeste',CE:'Nordeste',MA:'Nordeste',PB:'Nordeste',PE:'Nordeste',PI:'Nordeste',RN:'Nordeste',SE:'Nordeste',DF:'Centro-Oeste',GO:'Centro-Oeste',MT:'Centro-Oeste',MS:'Centro-Oeste',ES:'Sudeste',MG:'Sudeste',RJ:'Sudeste',SP:'Sudeste',PR:'Sul',RS:'Sul',SC:'Sul'};
 const UF_NOME={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
-const TIPO_NOME={colocation:'Colocation',hyperscale:'Hiperescala',corporativo:'Corporativo',telecom:'Operadora de telecom',provedor_regional:'Provedor regional',orgao_publico:'Órgão público',pix:'Ponto de troca de tráfego (PIX)',cripto:'Mineração de criptomoeda',nao_identificado:'Não identificado'};
+/* Mesmos nomes de categoria da planilha e da monografia */
+const TIPO_NOME={colocation:'Colocation, nuvem ou cabo',hyperscale:'Hyperscale',corporativo:'Corporativo',telecom:'Telecom ou empresa',provedor_regional:'Provedor regional',orgao_publico:'Órgão público',pix:'Ponto de troca de tráfego (PIX)',cripto:'Mineração de criptomoeda',nao_identificado:'Não identificado'};
 const SITUACAO_NOME={em_operacao:'Em operação',em_construcao:'Em construção',projeto_anunciado:'Projeto anunciado',nao_encontrado:'Não encontrado'};
 const NATUREZA_NOME={media_do_portfolio:'média do portfólio da operadora',especifico:'valor da unidade'};
 const REGIOES=['Norte','Nordeste','Centro-Oeste','Sudeste','Sul'];
@@ -28,13 +29,17 @@ async function carregar(){
         pue:null, wue:null
       };
     });
+    /* Quantos prédios dividem cada medição (campus): para avisar na tabela que o valor é do campus inteiro */
+    const nMed=new Map(); DCS.forEach(d=>{if(d.consumoId!=null)nMed.set(d.consumoId,(nMed.get(d.consumoId)||0)+1)});
+    DCS.forEach(d=>{d.nCampus=d.consumoId!=null?nMed.get(d.consumoId):0});
     INDS=inds;
-    /* PUE/WUE de cada unidade: o valor da própria unidade vale mais que a média do portfólio */
+    /* PUE/WUE: a média do portfólio da operadora é repetida em todas as unidades dela
+       (só aparece na tabela; os indicadores não são medidos por unidade) */
     const porId=new Map(DCS.map(d=>[d.id,d]));
     [...INDS].sort((x,y)=>(x.natureza==='especifico')-(y.natureza==='especifico')).forEach(i=>{
       const k=i.tipo.toLowerCase();
-      if(i.data_center_id){const d=porId.get(i.data_center_id); if(d)d[k]=i.valor;}
-      else DCS.filter(d=>d.empresa===i.operador).forEach(d=>{d[k]=i.valor});
+      if(i.data_center_id){const d=porId.get(i.data_center_id); if(d){d[k]=i.valor;d[k+'Esp']=true;}}
+      else DCS.filter(d=>d.empresa===i.operador).forEach(d=>{d[k]=i.valor;d[k+'Esp']=false});
     });
     carregado=true;
   }catch(e){erroCarga=e;console.error('Falha ao carregar dados',e);}
@@ -109,7 +114,7 @@ function notaConsumo(rows,comConsumo,medicoes,total){
   if(doCampus.length) resto.push(`${n_(doCampus.length,'aparece','aparecem')} só como parte do consumo de um campus`);
   if(zero.length) resto.push(`${fmtInt(zero.length)} com consumo zero`);
   if(resto.length) partes.push(`Além disso, ${resto.join(' e ')}.`);
-  partes.push(`Como a CCEE às vezes registra vários prédios de um mesmo campus numa única parcela, essas ${fmtInt(comConsumo)} unidades correspondem a ${n_(medicoes,'medição','medições diferentes')} (${fmtInt(total)} GWh), cada uma contada uma vez só. A média divide o consumo de cada campus entre os seus prédios.`);
+  partes.push(`Como a CCEE às vezes registra vários prédios de um mesmo campus numa única parcela, essas ${fmtInt(comConsumo)} unidades correspondem a ${n_(medicoes,'medição','medições diferentes')} (${fmtInt(total)} GWh), cada uma contada uma vez só. A média divide o consumo de cada campus só entre os seus prédios em operação; prédios em construção ou não encontrados não entram na conta.`);
   const cand=rows.filter(r=>r.candidato).length;
   if(cand) partes.push(`${cand===1?'Fica':'Ficam'} de fora ${n_(cand,'unidade candidata','unidades candidatas')}: a parcela encontrada na CCEE ainda não foi confirmada como do data center.`);
   return partes.join(' ');
@@ -117,7 +122,11 @@ function notaConsumo(rows,comConsumo,medicoes,total){
 function renderKpis(rows){
   const {total,medicoes}=somaMedicoes(rows,'consumo');
   const comConsumo=rows.filter(r=>r.consumoId!=null).length;
-  const media=comConsumo?total/comConsumo:null;
+  /* Média: cada medição é dividida só entre os prédios em operação que a compartilham
+     (se nenhum estiver em operação, entre todos), para não contar obras e prédios não encontrados */
+  const grupos=new Map(); rows.forEach(r=>{if(r.consumoId!=null)(grupos.get(r.consumoId)||grupos.set(r.consumoId,[]).get(r.consumoId)).push(r)});
+  let divisor=0; grupos.forEach(g=>{divisor+=g.filter(r=>r.situacao==='em_operacao').length||g.length});
+  const media=divisor?total/divisor:null;
   const p=porOperadora(rows,'pue'), w=porOperadora(rows,'wue');
   const mp=p.length?p.reduce((s,d)=>s+d.val,0)/p.length:null, mw=w.length?w.reduce((s,d)=>s+d.val,0)/w.length:null;
   const k=[
@@ -134,6 +143,8 @@ function renderKpis(rows){
 function renderRanking(rows){
   const el=$('#ranking'); const m=state.metric, data=porOperadora(rows,m);
   $('#rank-sub').textContent=(m==='pue'?'PUE':'WUE em L/kWh')+' divulgado por cada operadora. Menor é melhor. Só aparecem operadoras que divulgam o indicador.';
+  /* De onde vem cada valor: médias de portfólio e valor de uma unidade não são a mesma coisa */
+  $('#rank-note').textContent=data.length?'Origem dos valores: '+data.map(d=>`${d.empresa}, ${d.inds.map(i=>(i.natureza==='especifico'?'valor divulgado para uma unidade ('+i.unidade+')':'média do portfólio')+(i.ano_referencia?' de '+i.ano_referencia:', sem ano informado')).join('; ')}`).join('. ')+'. Como os valores têm anos e escopos diferentes, a comparação é aproximada.':'';
   if(!data.length){el.innerHTML='<p class="empty">Nenhuma operadora divulga esse indicador para as unidades com esses filtros. Troque os filtros.</p>';return;}
   const w=Math.max(280,el.clientWidth), labelW=130, valW=44, rowH=32, top=4, bottom=26;
   const plotW=w-labelW-valW, h=top+data.length*rowH+bottom;
@@ -193,7 +204,9 @@ function renderCo2(rows){
 }
 
 const CAND_TIP='Parcela encontrada na CCEE, ainda não confirmada como do data center. Não entra nos totais.';
-const COLS=[['nome','Data center'],['empresa','Operador'],['cidade','Cidade'],['uf','UF'],['tipo','Tipo'],['situacao','Situação'],['consumo','Consumo CCEE (GWh/ano)',1],['co2','CO₂ estimado (t/ano)',1],['pue','PUE',1],['wue','WUE (L/kWh)',1]];
+const COLS=[['nome','Data center'],['empresa','Operador'],['cidade','Cidade'],['uf','UF'],['tipo','Tipo'],['situacao','Situação'],['consumo','Consumo CCEE (GWh/ano)',1],['co2','CO₂ estimado (t/ano)',1],['pue','PUE da operadora',1],['wue','WUE da operadora (L/kWh)',1]];
+/* PUE e WUE divulgados são médias da operadora: repetidos em cada unidade dela, não medidos na unidade */
+const IND_TIP='Média divulgada pela operadora para o conjunto das suas unidades. Não é um valor medido neste data center.';
 function renderTable(rows){
   const k=state.sortKey, dir=state.sortDir;
   const sorted=[...rows].sort((a,b)=>{const A=a[k],B=b[k];if(A==null||B==null)return (A==null)-(B==null);return (A>B?1:A<B?-1:0)*dir;});
@@ -202,9 +215,11 @@ function renderTable(rows){
     const arrow=key===k?(dir>0?' ▲':' ▼'):'';
     return `<th class="${num?'num':''}"${s}><button type="button" data-sort="${key}"${s}>${label}${arrow}</button></th>`;
   }).join('')+'</tr></thead>';
-  const campus=d=>d.abrangencia==='campus'?' <span class="na" title="Consumo do campus inteiro, compartilhado entre as unidades dele">campus</span>':'';
-  const consumoCel=d=>d.candidato?`<span class="na" title="${CAND_TIP}">${fmt(d.consumoCand,1)} candidato</span>`:dash(d.consumo,v=>fmt(v,1)+campus(d));
-  const body='<tbody>'+(sorted.length?sorted.map(d=>`<tr><td>${esc(d.nome)}</td><td>${esc(d.empresa)}</td><td>${esc(d.cidade)}</td><td>${d.uf}</td><td>${TIPO_NOME[d.tipo]||''}</td><td>${SITUACAO_NOME[d.situacao]||''}</td><td class="num">${consumoCel(d)}</td><td class="num">${dash(d.co2,v=>fmtInt(v))}</td><td class="num">${dash(d.pue,v=>fmt(v))}</td><td class="num">${dash(d.wue,v=>fmt(v))}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" class="empty">Nenhum data center com esses filtros. Troque os filtros.</td></tr>`)+'</tbody>';
+  /* Valor de campus é repetido em cada prédio: a etiqueta diz quantos prédios dividem o mesmo número */
+  const campus=d=>d.nCampus>1?`<br><span class="na" title="Valor do campus inteiro, repetido nos ${d.nCampus} prédios que o compartilham. Não some a coluna.">campus de ${d.nCampus}</span>`:'';
+  const consumoCel=d=>d.candidato?(/^inclu/i.test(d.status||'')?`<span class="na" title="${CAND_TIP}">candidato</span>`:`<span class="na" title="${CAND_TIP}">${fmt(d.consumoCand,1)} candidato</span>`):dash(d.consumo,v=>fmt(v,1)+campus(d));
+  const indCel=(d,k)=>dash(d[k],v=>`<span title="${d[k+'Esp']?'Valor divulgado para esta unidade.':IND_TIP}">${fmt(v)}</span>`);
+  const body='<tbody>'+(sorted.length?sorted.map(d=>`<tr><td>${esc(d.nome)}</td><td>${esc(d.empresa)}</td><td>${esc(d.cidade)}</td><td>${d.uf}</td><td>${TIPO_NOME[d.tipo]||''}</td><td>${SITUACAO_NOME[d.situacao]||''}</td><td class="num">${consumoCel(d)}</td><td class="num">${dash(d.co2,v=>fmtInt(v)+campus(d))}</td><td class="num">${indCel(d,'pue')}</td><td class="num">${indCel(d,'wue')}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" class="empty">Nenhum data center com esses filtros. Troque os filtros.</td></tr>`)+'</tbody>';
   $('#dc-table').innerHTML=head+body;
 }
 
@@ -248,6 +263,12 @@ function binner(vals){
   return {bin:x=>{if(x<=0)return -1;let i=edges.findIndex(([,b])=>x<=b);return (i<0?edges.length-1:i)+off;},edges,off};
 }
 function fmtMetric(m,v){return m==='n'?fmtInt(v):fmtCompact(v);}
+/* Rótulo de faixa sem sobreposição: cada faixa vai de "acima do limite anterior" até o seu limite */
+function faixa(m,a,b,i){
+  if(i===0)return a===b?fmtMetric(m,b):`${fmtMetric(m,a)} a ${fmtMetric(m,b)}`;
+  if(m==='n')return a+1===b?fmtInt(b):`${fmtInt(a+1)} a ${fmtInt(b)}`;
+  return `acima de ${fmtMetric(m,a)} até ${fmtMetric(m,b)}`;
+}
 function renderMapa(){
   if(!carregado){$('#tilemap').innerHTML=erroCarga?AVISO_ERRO:AVISO_CARREGANDO;$('#legend').innerHTML='';$('#detail').innerHTML='';return;}
   const st=ufStats(mstate.tipo), m=mstate.metric;
@@ -258,7 +279,7 @@ function renderMapa(){
     return `<button type="button" class="tile${b>=3?' dark':''}" style="grid-row:${r+1};grid-column:${c+1};background:${bg}" data-uf="${uf}" aria-pressed="${mstate.sel===uf}" aria-label="${UF_NOME[uf]}: ${val}"><span class="uf">${uf}</span><span class="val">${val}</span></button>`;
   }).join('');
   const unit={n:'data centers',consumo:'GWh/ano (CCEE)',co2:'tCO₂eq/ano'}[m];
-  $('#legend').innerHTML=edges.length?`<span>${unit}:</span>`+edges.map(([a,b],i)=>`<span class="key"><span class="sw" style="background:${SEQ[i+off]}"></span>${fmtMetric(m,a)} a ${fmtMetric(m,b)}</span>`).join('')+`<span class="key"><span class="sw" style="background:#F1F2EF;border:1px solid #DADDD8"></span>sem dados</span>`:'';
+  $('#legend').innerHTML=edges.length?`<span>${unit}:</span>`+edges.map(([a,b],i)=>`<span class="key"><span class="sw" style="background:${SEQ[i+off]}"></span>${faixa(m,a,b,i)}</span>`).join('')+`<span class="key"><span class="sw" style="background:#F1F2EF;border:1px solid #DADDD8"></span>sem dados</span>`:'';
   renderDetail(st);
 }
 function renderDetail(st){

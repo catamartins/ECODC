@@ -102,7 +102,7 @@ th button[aria-sort]{color:var(--ink)}
 td.num,th.num{text-align:right}
 #dc-table{font-size:14px;min-width:960px}
 #dc-table th,#dc-table td{padding:10px 8px;white-space:normal;vertical-align:top}
-#dc-table td:nth-child(-n+2){min-width:150px}
+#dc-table td:nth-child(-n+2){min-width:128px}
 #dc-table td.num{white-space:nowrap}
 tbody tr:hover{background:var(--surface)}
 
